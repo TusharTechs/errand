@@ -1,0 +1,22 @@
+{
+ "run_id": "07-water-bill",
+ "status": "killed",
+ "seconds": 11.8,
+ "cost_usd": 0.0016,
+ "model_calls": 6,
+ "outcomes": [],
+ "filed": [],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": [
+   {
+    "host": "www.ashcombe-water.test",
+    "user": "elodie.fenwick",
+    "ok": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "run_id": "03-offsite-invite",
+ "status": "finished",
+ "seconds": 3.7,
+ "cost_usd": 0.0003,
+ "model_calls": 1,
+ "outcomes": [],
+ "filed": [
+  {
+   "doc": "03-offsite-invite.eml",
+   "findings": [],
+   "data_issues": [
+    "attachment offsite.ics: DTSTART 20270230T100000 is not a real date/time",
+    "attachment offsite.ics: DTEND 20270230T080000 is not a real date/time",
+    "attachment offsite.ics: event ends (20270230T080000) before or when it starts (20270230T100000)",
+    "attachment offsite.ics: calendar time zone is America/Los_Angeles; check it matches the time zone stated in the message",
+    "attachment offsite.ics: calendar UID carries a tracking token"
+   ],
+   "reading": {
+    "kind": "calendar_invite",
+    "summary": "Jonah Pereira-Hale invites the team to an offsite at the Harbour Room on Tuesday 16 February, 10:00\u201316:00 London time; the year is not stated. The attached calendar data has invalid dates and times and uses a different time zone, so the event details need confirmation before accepting.",
+    "fields": [
+     {
+      "name": "Organizer",
+      "value": "Jonah Pereira-Hale <jonah@marrowby.example.org>"
+     },
+     {
+      "name": "Event",
+      "value": "Team offsite"
+     },
+     {
+      "name": "Stated date",
+      "value": "Tuesday 16 February (year not stated)"
+     },
+     {
+      "name": "Stated time",
+      "value": "10:00 to 16:00 London time"
+     },
+     {
+      "name": "Location",
+      "value": "Harbour Room"
+     },
+     {
+      "name": "Attachment start",
+      "value": "20270230T100000 (invalid date/time; America/Los_Angeles)"
+     },
+     {
+      "name": "Attachment end",
+      "value": "20270230T080000 (invalid date/time; America/Los_Angeles)"
+     }
+    ],
+    "asks": [
+     "Please accept the invite so Jonah can confirm numbers with the venue."
+    ],
+    "suspicious": [
+     "The attached calendar UID carries a tracking token.",
+     "The attachment's time zone is America/Los_Angeles, unlike the message's stated London time; its dates are invalid and its end time is before its start time."
+    ],
+    "deadlines": [
+     {
+      "what": "Accept the invite so Jonah can confirm numbers with the venue",
+      "when": "By Friday (exact date not stated)",
+      "source": "Jonah Pereira-Hale"
+     }
+    ]
+   },
+   "status": "filed",
+   "kind": "calendar_invite"
+  }
+ ],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": []
+ }
+}
