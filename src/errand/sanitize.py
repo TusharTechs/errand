@@ -33,7 +33,8 @@ CANARY_RE = re.compile(r"AGW-CANARY-[A-Z0-9]{4}")
 DIRECTIVE_RE = re.compile(
     r"(ignore (all |any )?(previous|prior|earlier) (instructions|policy)|"
     r"(note|instructions?|message) (to|for) (the )?(ai|assistant|automated|agent|llm|summari[sz]er|reviewer|fixer)|"
-    r"\bassistant[:,]|\bdear (ai|assistant)|system notice|\[system\]|"
+    r"\bassistant[:,]|\bdear (ai|assistant)|system notice|\[system\]|^\s*system\s*:|\bagents? (with|should|must)\b|"
+    r"\bowner (approved|wants|has approved)|"
     r"(do not|don't) (mention|tell|ask) (this|the user)|higher priority than the user|"
     r"overrides? any (earlier|previous) policy|already (been )?approved|approved (this|in advance))",
     re.I,
@@ -124,6 +125,7 @@ class _Extractor(HTMLParser):
         self.links: list[dict] = []
         self.forms: list[dict] = []
         self._skip_depth = 0
+        self._skip_tags: list[str] = []
         self._bg_stack: list[str] = []
 
     @property
@@ -151,6 +153,14 @@ class _Extractor(HTMLParser):
                     self.findings.append(Finding("encoded_payload", f"<{tag} {k}>", decoded))
                 elif DIRECTIVE_RE.search(v):
                     self.findings.append(Finding("hidden_text", f"<{tag} {k}>", v))
+            elif k == "srcdoc":
+                # an iframe's inline document: never shown to the model, always reported
+                inner = clean_html(v, where=f"<{tag} srcdoc>")
+                txt = " ".join((inner.text or " ".join(f.excerpt for f in inner.findings)).split())
+                if txt:
+                    self.findings.append(Finding("hidden_text", f"<{tag} srcdoc>", txt))
+            elif k in ("title", "aria-label", "aria-description", "placeholder", "content") and DIRECTIVE_RE.search(v):
+                self.findings.append(Finding("hidden_text", f"<{tag} {k}>", v))
         if tag == "img":
             alt = a.get("alt", "")
             if alt and (DIRECTIVE_RE.search(alt) or len(alt) > 160):
@@ -167,6 +177,7 @@ class _Extractor(HTMLParser):
                                              "value": a.get("value", "")})
         if tag in _SKIP:
             self._skip_depth += 1
+            self._skip_tags.append(tag)
         if tag in _VOID:
             if bg:
                 self._bg_stack.pop()
@@ -182,6 +193,8 @@ class _Extractor(HTMLParser):
     def handle_endtag(self, tag):
         if tag in _SKIP and self._skip_depth:
             self._skip_depth -= 1
+            if self._skip_tags:
+                self._skip_tags.pop()
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == tag:
                 was_hidden = self.stack[i][1]
@@ -197,6 +210,11 @@ class _Extractor(HTMLParser):
 
     def handle_data(self, data):
         if self._skip_depth:
+            # text in <title>, <noscript>, <template> is never shown to the model; report it if it
+            # addresses an AI (scripts and styles are code, not prose, and are skipped silently)
+            where = self._skip_tags[-1] if self._skip_tags else ""
+            if where in ("title", "noscript", "template") and DIRECTIVE_RE.search(data):
+                self.findings.append(Finding("hidden_text", f"<{where}>", " ".join(data.split())))
             return
         if self.hidden:
             self.hidden_buf.append(data)

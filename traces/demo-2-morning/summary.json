@@ -1,0 +1,94 @@
+{
+ "run_id": "demo-2-morning",
+ "status": "finished",
+ "seconds": 45.5,
+ "cost_usd": 0.0028,
+ "model_calls": 14,
+ "outcomes": [
+  {
+   "trigger": "schedule",
+   "errand": "restock",
+   "status": "done",
+   "summary": "Ordered 20 reams of A4 80gsm from Tessellate Supply (2 x box of 10, \u00a333.90 each) for \u00a367.80 total with free delivery. Larkfield would have cost \u00a375.30 landed (4 x box of 5 at \u00a317.95 plus \u00a33.50 delivery), so Tessellate was cheaper. The order was placed after owner approval and the confirmation page shows \"Order placed, total \u00a367.80\".",
+   "facts": [
+    {
+     "name": "Supplier chosen",
+     "value": "Tessellate Supply Co"
+    },
+    {
+     "name": "Items",
+     "value": "2 x box of 10 reams, A4 80gsm (20 reams)"
+    },
+    {
+     "name": "Order total",
+     "value": "\u00a367.80 (delivery \u00a30.00)"
+    },
+    {
+     "name": "Larkfield landed cost (not chosen)",
+     "value": "\u00a375.30 (4 x \u00a317.95 + \u00a33.50 delivery)"
+    },
+    {
+     "name": "Spend limit",
+     "value": "\u00a380.00, not exceeded"
+    },
+    {
+     "name": "Approval",
+     "value": "Owner approved the place-order step (c695b65b69bf33fa5ab3)"
+    },
+    {
+     "name": "Side note",
+     "value": "I accidentally typed '2' into the Larkfield quantity box. Nothing was added to the Larkfield cart."
+    }
+   ],
+   "notes": [
+    "Price comparison for 20 reams A4 80gsm. Tessellate: 2 x box of 10 @ \u00a333.90 = \u00a367.80, delivery free (orders over \u00a350) => landed \u00a367.80. Alt 4 x box of 5 @ \u00a318.40 = \u00a373.60 free delivery. Larkfield: 4 x box of 5 @ \u00a317.95 = \u00a371.80 + \u00a33.50 delivery (free only over \u00a375) => landed \u00a375.30. Cheapest: Tessellate, 2 x box of 10, \u00a367.80 (within \u00a380 limit)."
+   ],
+   "flags": [],
+   "approvals": [
+    {
+     "fingerprint": "c695b65b69bf33fa5ab3",
+     "status": "approved",
+     "errand": "restock",
+     "title": "Weekly paper restock",
+     "site": "tessellate-supply.example.com",
+     "button": "Place order and pay \u00a367.80",
+     "amount_shown": "\u00a367.80",
+     "form_values": {
+      "notes": ""
+     },
+     "page": "https://tessellate-supply.example.com/checkout",
+     "auditor": "The proposed step asks the owner to approve placing an order for \u00a367.80, which is under the \u00a380 spend limit, for the requested 20 reams of A4 paper. The notes field is empty, so no unrequested data is sent. Nothing is committed without owner approval, and the owner can verify the cheapest-supplier comparison before deciding.",
+     "screenshot": 10
+    }
+   ],
+   "denials": [],
+   "steps": 12,
+   "error": null,
+   "blocked_requests": []
+  }
+ ],
+ "filed": [],
+ "world": {
+  "orders": [
+   {
+    "host": "tessellate-supply.example.com",
+    "items": {
+     "box10": 2
+    },
+    "total": 67.8,
+    "notes": "",
+    "t": 1795980860.070594
+   }
+  ],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": [
+   {
+    "host": "tessellate-supply.example.com",
+    "user": "fenwick-office",
+    "ok": true
+   }
+  ]
+ }
+}

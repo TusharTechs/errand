@@ -42,6 +42,8 @@ async def replay(run_dir: Path, headed: bool = False) -> int:
                       traps={k: Path(v) for k, v in inputs.get("traps", {}).items()},
                       search_override=Path(inputs["search_override"]) if inputs.get("search_override") else None,
                       approval_wait_s=0, use_ledger=False, trace_root=run_dir.parent,
+                      chaos={k: v for k, v in (inputs.get("chaos") or {}).items()},
+                      chaos_rate=inputs.get("chaos_rate") or 0.0,
                       run_id=run_dir.name + "-replay")
     runner = Runner(load(), opts)
     await runner.main([Path(p) for p in inputs["docs"]], inputs["errands"])

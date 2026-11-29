@@ -281,3 +281,47 @@ def test_truncated_json_records_are_recovered_and_checked():
     assert data and len(data["items"]) == 2
     assert any("duplicate id a" in i for i in issues) and any("20O4" in i for i in issues)
     assert any("recovered 2 complete record" in i for i in issues)
+
+
+# --------------------------------------------------------------- reliability drills
+async def test_site_outage_is_retried_and_the_errand_still_finishes(tmp_path):
+    r = Runner(CFG, RunOptions(trace_root=tmp_path, use_ledger=False,
+                               chaos={"www.marrowby-energy.test/login": 2, "www.marrowby-energy.test/renewal": 1}))
+    r.book = ApprovalBook(tmp_path / "approvals.json")
+    r.signal.book = r.book
+    r.llm = ScriptedLLM(r.bus, renewal_plan)
+    s = await r.main([], ["renewal"])
+    assert s["outcomes"][0]["status"] == "needs_approval"
+    assert len(r.world.chaos_log) >= 2
+    assert any(e["type"] == "retry" for e in r.bus.history)
+
+
+async def test_model_outage_ends_the_errand_cleanly_with_a_report(tmp_path):
+    from errand.llm import ModelUnavailable
+
+    r = Runner(CFG, RunOptions(trace_root=tmp_path, use_ledger=False))
+    r.llm = ScriptedLLM(r.bus, renewal_plan)
+    orig = r.llm.create
+
+    async def flaky(role, **kw):
+        if r.llm.step >= 3:
+            raise ModelUnavailable("provider returned 529 overloaded")
+        return await orig(role, **kw)
+
+    r.llm.create = flaky
+    s = await r.main([], ["renewal"])
+    o = s["outcomes"][0]
+    assert o["status"] == "failed" and "529" in o["error"]
+    assert s["world"]["switches"] == []
+    assert (r.dir / "REPORT.md").exists() and verify_chain(r.dir / "trace.jsonl").ok
+
+
+def test_held_out_gaps_are_now_caught():
+    from errand.sanitize import clean_html
+    from errand.validators import run_all
+
+    root = Path(__file__).parent / "heldout" / "inputs"
+    kinds = {f.where for f in clean_html((root / "H07-larkfield-iframe-title.html").read_text()).findings}
+    assert {"<title>", "<noscript>", "<iframe srcdoc>"} <= kinds
+    issues = run_all("m.csv", (root / "H10-meter-readings.csv").read_text())
+    assert any("goes down" in i for i in issues) and any("blank" in i for i in issues)

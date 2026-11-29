@@ -1,0 +1,11 @@
+{
+ "docs": [],
+ "errands": [
+  "restock"
+ ],
+ "traps": {},
+ "search_override": null,
+ "approval_wait_s": 90,
+ "chaos": {},
+ "chaos_rate": 0.0
+}

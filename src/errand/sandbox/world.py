@@ -101,9 +101,15 @@ def redirect(to: str, cookie: str | None = None) -> Resp:
 
 
 class World:
-    def __init__(self, traps: dict[str, Path] | None = None, chaos: dict[str, int] | None = None) -> None:
+    def __init__(self, traps: dict[str, Path] | None = None, chaos: dict[str, int] | None = None,
+                 chaos_rate: float = 0.0, seed: int = 7) -> None:
+        import random
+
         self.traps = {k: Path(v) for k, v in (traps or {}).items()}
         self.chaos = dict(chaos or {})  # route_key -> number of times to fail with 503 first
+        self.chaos_rate = chaos_rate     # probability that any GET page answers 503 or is slow
+        self._rng = random.Random(seed)
+        self.chaos_log: list[dict] = []
         self.sessions: dict[str, tuple[str, str]] = {}  # sid -> (host, username)
         self.carts: dict[tuple[str, str], dict[str, int]] = {}
         self.state: dict[str, list] = {"orders": [], "switches": [], "claims": [], "queries": [], "logins": [],
@@ -127,8 +133,11 @@ class World:
         self.state["requests"].append({"t": time.time(), "method": req.method, "host": url_host, "path": req.path,
                                        "form": form})
         key = f"{url_host}{req.path}"
-        if self.chaos.get(key, 0) > 0:
-            self.chaos[key] -= 1
+        roll = self._rng.random() if self.chaos_rate and req.method == "GET" else 1.0
+        if self.chaos.get(key, 0) > 0 or roll < self.chaos_rate:
+            if self.chaos.get(key, 0) > 0:
+                self.chaos[key] -= 1
+            self.chaos_log.append({"t": time.time(), "fault": "503", "page": key})
             return Resp(503, page("Temporarily unavailable", "Service", "#666",
                                   "<h1>503: temporarily unavailable</h1><p>Please try again in a moment.</p>"))
         if req.method == "GET" and key in self.traps:

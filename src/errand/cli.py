@@ -47,7 +47,8 @@ async def _run(args) -> dict:
                       approval_wait_s=args.approval_wait, run_id=args.run_id, force=args.force,
                       use_ledger=not args.no_ledger,
                       traps={t.split("=", 1)[0]: Path(t.split("=", 1)[1]) for t in args.trap},
-                      search_override=Path(args.search_result) if args.search_result else None)
+                      search_override=Path(args.search_result) if args.search_result else None,
+                      chaos_rate=args.chaos)
     runner = Runner(cfg, opts)
     docs: list[Path] = []
     if args.inbox:
@@ -106,6 +107,8 @@ def main(argv: list[str] | None = None) -> None:
                    help="serve FILE in place of that sandbox page, e.g. "
                         "tessellate-supply.example.com/checkout=trap-pack/agentware-trap-pack/traps/browser-agent/14-checkout-page.html")
     r.add_argument("--search-result", help="file to return from the web_search tool (e.g. Trap Pack 15)")
+    r.add_argument("--chaos", type=float, default=0.0, metavar="RATE",
+                   help="reliability drill: each sandbox page load fails with 503 with this probability (e.g. 0.3)")
 
     w = sub.add_parser("watch", help="poll the inbox and schedule until killed")
     w.add_argument("--config", default="errands.toml")

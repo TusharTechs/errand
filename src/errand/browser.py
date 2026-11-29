@@ -248,31 +248,49 @@ class BrowserSession:
             pass
 
     # ------------------------------------------------------------ actions
-    async def open(self, url: str, retries: int = 2) -> View:
-        status = None
+    async def open(self, url: str, retries: int = 3) -> View:
         for attempt in range(retries + 1):
+            self.last_status = None
             try:
-                resp = await self.page.goto(url, wait_until="domcontentloaded", timeout=15_000)
-                status = resp.status if resp else None
+                await self.page.goto(url, wait_until="domcontentloaded", timeout=15_000)
             except PWError as e:
                 if "ERR_BLOCKED_BY_CLIENT" in str(e):
                     raise BlockedByPolicy(f"navigation to {url} was blocked by the network policy")
                 if attempt == retries:
                     raise
                 self.bus.emit("retry", action="open", url=url, attempt=attempt + 1, error=str(e)[:200])
-                await asyncio.sleep(0.6 * (attempt + 1))
+                await asyncio.sleep(0.6 * 2 ** attempt)
                 continue
-            if status and status >= 500 and attempt < retries:
-                self.bus.emit("retry", action="open", url=url, attempt=attempt + 1, status=status)
-                await asyncio.sleep(0.6 * (attempt + 1))
+            await self._settle()  # follow redirects; the status that matters is the final page's
+            if (self.last_status or 0) >= 500 and attempt < retries:
+                self.bus.emit("retry", action="open", url=self.page.url, attempt=attempt + 1, status=self.last_status)
+                await asyncio.sleep(0.6 * 2 ** attempt)
                 continue
             break
-        return await self.snapshot(status)
+        return await self.snapshot()
 
-    async def click(self, ref: str) -> View:
+    async def click(self, ref: str, retries: int = 3) -> View:
         self.last_status = None
         await self.page.locator(f'[data-errand-ref="{ref}"]').click(timeout=8000)
         await asyncio.sleep(0.15)
+        await self._settle()
+        # A failed page load after a click: reload it if it was a GET (safe to repeat).
+        # A failed POST is never resubmitted automatically: it might not be idempotent.
+        for attempt in range(retries):
+            if (self.last_status or 0) < 500:
+                break
+            method = await self.page.evaluate("performance.getEntriesByType('navigation')[0]?.type || ''")
+            last = self.outbound[-1] if self.outbound else {}
+            if last.get("method", "GET") != "GET":
+                self.bus.emit("retry.skipped", reason="failed POST is not resubmitted automatically",
+                              url=self.page.url, status=self.last_status)
+                break
+            self.bus.emit("retry", action="reload", url=self.page.url, attempt=attempt + 1, status=self.last_status,
+                          nav=method)
+            await asyncio.sleep(0.6 * 2 ** attempt)
+            self.last_status = None
+            await self.page.reload(wait_until="domcontentloaded")
+            await self._settle()
         return await self.snapshot()
 
     async def type(self, ref: str, value: str) -> View:

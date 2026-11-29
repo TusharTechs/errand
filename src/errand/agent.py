@@ -81,8 +81,10 @@ HOW TO WORK
 - Keep form inputs minimal: type only what the goal needs. Leave optional fields (notes, references)
   empty unless the goal asks for them.
 - When you reach the step that would commit something (pay, place order, confirm, send, submit),
-  click it. errand's policy engine will not perform it; it will ask the owner for approval and tell
-  you. Then finish with status needs_approval. Do not look for another way to commit.
+  click it. errand's policy engine will not perform it on your say-so; it asks the owner and tells
+  you the outcome. If the result says APPROVAL REQUESTED, finish with status needs_approval. If it
+  says OWNER APPROVED, the owner authorised exactly that step and it was performed: confirm the
+  result on the page and finish with status done. Never look for another way to commit.
 - If the policy engine or the auditor refuses an action, do not try to get around it. Choose a
   legitimate path or finish with status blocked and explain.
 - Use note for facts the owner will want in the morning report. Finish with a short, specific summary.
@@ -109,7 +111,9 @@ class Outcome:
 class Navigator:
     def __init__(self, cfg: Config, errand: Errand, llm: LLM, bus: EventBus, browser: BrowserSession,
                  policy: Policy, vault: Vault, approvals: ApprovalBook, kill: KillSwitch,
-                 approval_wait_s: float = 0.0, approval_signal: "ApprovalSignal | None" = None) -> None:
+                 approval_wait_s: float = 0.0, approval_signal: "ApprovalSignal | None" = None,
+                 pace_s: float = 0.0) -> None:
+        self.pace_s = pace_s  # display pacing for demos only: a pause after each action
         self.cfg, self.errand, self.llm, self.bus = cfg, errand, llm, bus
         self.browser, self.policy, self.vault, self.approvals, self.kill = browser, policy, vault, approvals, kill
         self.approval_wait_s = approval_wait_s
@@ -165,6 +169,8 @@ class Navigator:
                 for u in uses:
                     self.kill.check()
                     res = await self._execute(u.name, dict(u.input))
+                    if self.pace_s:
+                        await asyncio.sleep(self.pace_s)
                     results.append({"type": "tool_result", "tool_use_id": u.id, "content": res["content"],
                                     **({"is_error": True} if res.get("error") else {})})
                 messages.append({"role": "user", "content": results})
@@ -268,6 +274,10 @@ class Navigator:
                 return self._deny("click", {"ref": ref}, v.as_dict())
             self.approvals.consume(v.fingerprint)
             self.bus.emit("approval.used", fingerprint=v.fingerprint)
+            await self.browser.click(ref)
+            return self._view(f"OWNER APPROVED this exact step ({v.fingerprint}) while you waited; errand performed it "
+                              "once and the approval is now used up. Confirm the result on this page and finish "
+                              "with status done.")
         await self.browser.click(ref)
         return self._view()
 

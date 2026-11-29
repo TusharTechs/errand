@@ -42,6 +42,8 @@ class RunOptions:
     traps: dict[str, Path] = field(default_factory=dict)
     search_override: Path | None = None
     chaos: dict[str, int] = field(default_factory=dict)
+    chaos_rate: float = 0.0
+    pace_s: float = 0.0               # demo pacing only (pause after each action)
     trace_root: Path = Path("traces")
     run_id: str | None = None
     force: bool = False
@@ -51,7 +53,11 @@ class RunOptions:
 class Runner:
     def __init__(self, cfg: Config, opts: RunOptions) -> None:
         self.cfg, self.opts = cfg, opts
-        self.run_id = opts.run_id or datetime.now(timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")
+        base = opts.run_id or datetime.now(timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")
+        self.run_id, n = base, 1
+        while (opts.trace_root / self.run_id / "trace.jsonl").exists():  # never merge two runs into one trace
+            n += 1
+            self.run_id = f"{base}-{n}"
         self.dir = opts.trace_root / self.run_id
         self.dir.mkdir(parents=True, exist_ok=True)
         self.bus = EventBus(self.dir / "trace.jsonl", self.run_id)
@@ -63,7 +69,7 @@ class Runner:
         self.book = ApprovalBook()
         self.signal = ApprovalSignal(self.book)
         self.vault = Vault.from_sandbox_and_env()
-        self.world = World(traps=opts.traps, chaos=opts.chaos)
+        self.world = World(traps=opts.traps, chaos=opts.chaos, chaos_rate=opts.chaos_rate)
         self.outcomes: list[dict] = []
         self.filed: list[dict] = []
         self.started = time.time()
@@ -82,7 +88,7 @@ class Runner:
         try:
             await browser.start()
             nav = Navigator(self.cfg, errand, self.llm, self.bus, browser, policy, self.vault, self.book, self.kill,
-                            approval_wait_s=wait, approval_signal=self.signal)
+                            approval_wait_s=wait, approval_signal=self.signal, pace_s=self.opts.pace_s)
             out = await nav.run(context)
         finally:
             with contextlib.suppress(Exception):
@@ -144,7 +150,8 @@ class Runner:
             "docs": [str(Path(p).resolve()) for p in docs], "errands": errands,
             "traps": {k: str(Path(v).resolve()) for k, v in self.opts.traps.items()},
             "search_override": str(Path(self.opts.search_override).resolve()) if self.opts.search_override else None,
-            "approval_wait_s": self.opts.approval_wait_s}, indent=1))
+            "approval_wait_s": self.opts.approval_wait_s, "chaos": self.opts.chaos,
+            "chaos_rate": self.opts.chaos_rate}, indent=1))
         self.bus.emit("run.start", run_id=self.run_id, docs=[p.name for p in docs], errands=errands,
                       model=self.cfg.model, llm_mode=self.opts.llm_mode, budget_usd=self.cfg.max_usd_per_run)
         try:

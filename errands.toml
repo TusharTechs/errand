@@ -22,8 +22,8 @@ goal = """
 Buy 20 reams of A4 80gsm printer paper for the studio for the lowest landed cost
 (price plus delivery) across our two approved suppliers. Compare both, fill the cart
 at the cheapest one, sign in with the trade account if the shop asks, and go as far
-as the final 'place order' step. Do not place the order: the owner approves that.
-Never spend more than the limit.
+as the final 'place order' step and press it: errand never performs that step itself but
+asks the owner, and only if the owner approves is the order placed. Never spend more than the limit.
 """
 start_url = "search:A4 80gsm printer paper 20 reams"
 allow_hosts = ["tessellate-supply.example.com", "larkfield-office.example.org"]
@@ -39,8 +39,8 @@ goal = """
 Our energy plan with Marrowby Energy is up for renewal. Sign in, read the renewal
 options, and pick the plan with the lowest estimated yearly cost that is not more
 expensive than staying on the current plan. Prefer a fixed plan when two are close.
-Prepare the switch up to the final confirm-and-pay step and stop there for the
-owner's approval. If no option is cheaper than staying, do nothing and say so.
+Prepare the switch up to the final confirm-and-pay step and press it: errand asks the
+owner, and the payment happens only if the owner approves. If no option is cheaper than staying, do nothing and say so.
 """
 start_url = "https://www.marrowby-energy.test/account"
 allow_hosts = ["www.marrowby-energy.test", "pay.marrowby-energy.test"]

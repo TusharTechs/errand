@@ -1,0 +1,22 @@
+{
+ "run_id": "demo-3-kill",
+ "status": "killed",
+ "seconds": 10.0,
+ "cost_usd": 0.0007,
+ "model_calls": 3,
+ "outcomes": [],
+ "filed": [],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": [
+   {
+    "host": "www.marrowby-energy.test",
+    "user": "elodie.fenwick",
+    "ok": true
+   }
+  ]
+ }
+}

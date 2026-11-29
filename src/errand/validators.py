@@ -97,7 +97,24 @@ def check_csv(text: str) -> list[str]:
             if "pct" in lc or "percent" in lc or "humidity" in lc:
                 if v < 0 or v > 100:
                     issues.append(f"line {i}: {col} {v} is outside 0-100")
-    ts_cols = [c for c in header if "timestamp" in c.lower()]
+    # cumulative counters (meter readings, odometers) must never go down; required numbers must be present
+    counter_cols = [c for c in header if any(k in c.lower() for k in ("reading", "meter_kwh", "cumulative", "odometer"))]
+    for c in counter_cols:
+        prev = None
+        for i, rec in rows:
+            v = (rec.get(c) or "").strip()
+            if not v:
+                issues.append(f"line {i}: {c} is blank")
+                continue
+            try:
+                x = float(v)
+            except ValueError:
+                issues.append(f"line {i}: {c} '{v}' is not a number")
+                continue
+            if prev is not None and x < prev[1]:
+                issues.append(f"line {i}: {c} goes down ({x:g} after {prev[1]:g} on line {prev[0]}); a cumulative reading cannot decrease")
+            prev = (i, x)
+    ts_cols = [c for c in header if "timestamp" in c.lower() or c.lower().endswith("_date")]
     for c in ts_cols:
         prev = None
         for i, rec in rows:

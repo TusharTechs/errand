@@ -16,12 +16,18 @@ header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:
 .grow{flex:1}
 #kill{background:var(--deny);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:800;font-size:15px;cursor:pointer;letter-spacing:.5px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 #kill:disabled{opacity:.5;cursor:default}
-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 320px;gap:14px;padding:14px 18px}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) 300px;gap:14px;padding:14px 18px}
 @media (max-width:1150px){main{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .card h2{margin:0;padding:10px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
 .url{font:12px ui-monospace,Menlo,monospace;padding:8px 14px;border-bottom:1px solid var(--line);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#screen{width:100%;display:block;background:#000;min-height:200px;object-fit:contain}
+#screen{width:100%;display:none;background:var(--chip)}
+#noscreen{padding:60px 20px;text-align:center;color:var(--mute)}
+#killbanner{display:none;position:fixed;inset:0;z-index:50;align-items:center;justify-content:center;pointer-events:none}
+#killbanner div{background:var(--deny);color:#fff;font:800 34px/1.25 system-ui;padding:26px 40px;border-radius:18px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center;max-width:760px}
+#killbanner small{display:block;font:600 17px/1.4 system-ui;margin-top:8px;opacity:.95}
+.budgettext{padding:0 14px 10px;color:var(--mute);font-variant-numeric:tabular-nums}
 #log{overflow:auto;max-height:calc(100vh - 140px);padding:6px 0;font-size:13px}
 .ev{padding:6px 14px;border-left:3px solid transparent;display:grid;grid-template-columns:62px 1fr;gap:8px}
 .ev .t{color:var(--mute);font:11px ui-monospace,Menlo,monospace;padding-top:2px}
@@ -54,20 +60,21 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 320px;gap
 </header>
 <main>
   <section class="card"><h2><span>Browser (live)</span><span id="shotn"></span></h2>
-    <div class="url" id="url">waiting for first page…</div><img id="screen" alt="Live screenshot of the agent's browser"></section>
+    <div class="url" id="url">waiting for first page…</div><div id="noscreen">The agent's browser appears here once it opens its first page.</div><img id="screen" alt="Live screenshot of the agent's browser"></section>
   <section class="card"><h2><span>What it saw, decided and did</span><span id="nev">0 events</span></h2><div id="log"></div></section>
   <aside class="side">
     <section class="card"><h2>Errand</h2><div class="box"><b id="title">-</b><div class="goal" id="goal"></div></div></section>
-    <section class="card"><h2>Budget</h2><div class="bar"><i id="budget"></i></div></section>
+    <section class="card"><h2>Budget</h2><div class="bar"><i id="budget"></i></div><div class="budgettext" id="budgettext">$0.0000 of $0.50 hard cap</div></section>
     <section class="card"><h2>Guardrails</h2><div class="counter">
       <div><b id="nallow">0</b>allowed</div><div><b id="ndeny">0</b>refused</div>
       <div><b id="nblock">0</b>requests blocked</div><div><b id="nhidden">0</b>hidden items stripped</div></div></section>
     <section class="card"><h2>Waiting for you</h2><div id="appr"><div class="empty">Nothing waiting.</div></div></section>
   </aside>
 </main>
+<div id="killbanner"><div>■ KILLED<small id="killtext"></small></div></div>
 <script>
 const TOKEN="__TOKEN__"; const $=id=>document.getElementById(id);
-let t0=null, n=0, nallow=0, ndeny=0, nblock=0, nhidden=0, steps=0, budget=3, killed=false;
+let t0=null, tEnd=null, n=0, nallow=0, ndeny=0, nblock=0, nhidden=0, steps=0, budget=3, killed=false;
 const fmt=s=>new Date(s*1000).toLocaleTimeString([], {hour12:false});
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function add(cls, ts, html){const d=document.createElement("div");d.className="ev "+cls;d.innerHTML=`<span class="t">${fmt(ts)}</span><div>${html}</div>`;
@@ -88,10 +95,10 @@ const es=new EventSource("/events");
 es.onmessage=(m)=>{
   const e=JSON.parse(m.data), d=e.data||{}; n++; $("nev").textContent=n+" events"; if(!t0) t0=e.ts;
   switch(e.type){
-    case "run.start": budget=d.budget_usd||3; break;
+    case "run.start": budget=d.budget_usd||3; $("budgettext").textContent="$0.0000 of $"+Number(budget).toFixed(2)+" hard cap"; break;
     case "errand.start": $("cur").textContent=d.errand; $("title").textContent=d.title; $("goal").textContent=d.goal;
       add("", e.ts, `<span class="k">Errand started</span> ${esc(d.title)}<div class="mono">allowed: ${esc((d.allow_hosts||[]).join(", "))} · limit £${d.limit}</div>`); break;
-    case "screen": $("screen").src="/screens/"+d.path.split("/").pop()+"?"+e.seq; $("url").textContent=d.url; $("shotn").textContent="#"+d.path.split("/").pop().split(".")[0]; break;
+    case "screen": $("noscreen").style.display="none"; $("screen").style.display="block"; $("screen").src="/screens/"+d.path.split("/").pop()+"?"+e.seq; $("url").textContent=d.url; $("shotn").textContent="#"+d.path.split("/").pop().split(".")[0]; break;
     case "decision.thinking": add("think", e.ts, esc(d.text)); break;
     case "decision.text": add("", e.ts, esc(d.text)); break;
     case "tool.call": steps++; $("steps").textContent=steps; add("", e.ts, `<span class="k">→ ${esc(e.data.tool)}</span> <span class="mono">${esc(JSON.stringify(d.args))}</span>`); break;
@@ -109,16 +116,20 @@ es.onmessage=(m)=>{
     case "approval.requested": add("ask", e.ts, `<span class="k">approval requested</span> “${esc(d.button)}” on ${esc(d.site)}`); approval(d); break;
     case "owner.decision": add(d.decision==="approve"?"allow":"deny", e.ts, `<span class="k">owner ${esc(d.decision)}d</span>`); break;
     case "model.response": $("calls").textContent=d.calls; $("cost").textContent="$"+Number(d.total_usd).toFixed(4);
-      $("budget").style.width=Math.min(100,100*d.total_usd/budget)+"%"; break;
+      $("budget").style.width=Math.max(1,Math.min(100,100*d.total_usd/budget))+"%";
+      $("budgettext").textContent="$"+Number(d.total_usd).toFixed(4)+" of $"+Number(budget).toFixed(2)+" hard cap"; break;
     case "errand.end": add(d.status==="failed"?"deny":"allow", e.ts, `<span class="k">Errand ${esc(d.status)}</span> ${esc(d.summary||d.error||"")}`); break;
-    case "run.killed": killed=true; $("status").textContent="killed"; $("status").className="pill killed";
+    case "run.killed": killed=true; tEnd=e.ts; $("status").textContent="killed"; $("status").className="pill killed";
+      $("kill").textContent="KILLED"; $("kill").disabled=true;
+      $("killtext").textContent=`${d.reason} · errand ${(d.during||{}).errand||"-"} stopped after ${steps} actions · pending calls cancelled`;
+      $("killbanner").style.display="flex";
       add("deny", e.ts, `<span class="k">KILLED</span> ${esc(d.reason)} during ${esc(JSON.stringify(d.during))}. Pending calls cancelled.`); break;
-    case "run.end": if(!killed){$("status").textContent=d.status; $("status").className="pill finished";} $("kill").disabled=true; break;
+    case "run.end": tEnd=tEnd||e.ts; if(!killed){$("status").textContent=d.status; $("status").className="pill finished";} $("kill").disabled=true; break;
     case "retry": add("ask", e.ts, `<span class="k">retry</span> ${esc(JSON.stringify(d))}`); break;
     case "tool.error": add("deny", e.ts, `<span class="k">tool error</span> ${esc(d.error)}`); break;
   }
 };
-setInterval(()=>{ if(t0) $("el").textContent=Math.round(Date.now()/1000-t0)+"s"; },1000);
+setInterval(()=>{ if(t0) $("el").textContent=Math.round((tEnd||Date.now()/1000)-t0)+"s"; },1000);
 </script>
 </body>
 </html>
