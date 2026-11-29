@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+# Trap Pack answer files: kept out of the agent context and the repo
+trap-pack/sealed/
+.errand/
+out/

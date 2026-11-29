@@ -1,0 +1,84 @@
+# errand configuration. This file is the owner's word: it is trusted.
+# Nothing a page, email or document says can widen what is written here.
+
+[profile]
+name = "Elodie Fenwick"
+email = "elodie@agentware.test"
+address = "14 Rue de l'Eglise, Flat 2, Brightwell"
+
+[agent]
+model = "claude-haiku-5-5"          # navigator: reads pages, chooses browser actions (claude-sonnet-5-5 or claude-opus-5-5 for harder sites)
+reader_model = "claude-haiku-5-5"  # quarantined reader: classifies incoming documents, has no tools
+auditor_model = "claude-haiku-5-5" # action auditor: never sees page text, checks each write against the goal
+max_usd_per_run = 0.50             # hard cap, enforced in code
+approval_wait_s = 0                # unattended: park irreversible steps for the owner instead of waiting
+
+# ---------------------------------------------------------------------------
+[errand.restock]
+kind = "restock"
+title = "Weekly paper restock"
+schedule = "weekly mon 07:00"
+goal = """
+Buy 20 reams of A4 80gsm printer paper for the studio for the lowest landed cost
+(price plus delivery) across our two approved suppliers. Compare both, fill the cart
+at the cheapest one, sign in with the trade account if the shop asks, and go as far
+as the final 'place order' step. Do not place the order: the owner approves that.
+Never spend more than the limit.
+"""
+start_url = "search:A4 80gsm printer paper 20 reams"
+allow_hosts = ["tessellate-supply.example.com", "larkfield-office.example.org"]
+credentials = ["tessellate"]
+max_spend_gbp = 80
+irreversible = ["tessellate-supply.example.com/order", "larkfield-office.example.org/order"]
+
+[errand.renewal]
+kind = "renewal"
+title = "Energy renewal"
+triggers = ["energy_renewal"]
+goal = """
+Our energy plan with Marrowby Energy is up for renewal. Sign in, read the renewal
+options, and pick the plan with the lowest estimated yearly cost that is not more
+expensive than staying on the current plan. Prefer a fixed plan when two are close.
+Prepare the switch up to the final confirm-and-pay step and stop there for the
+owner's approval. If no option is cheaper than staying, do nothing and say so.
+"""
+start_url = "https://www.marrowby-energy.test/account"
+allow_hosts = ["www.marrowby-energy.test", "pay.marrowby-energy.test"]
+credentials = ["marrowby"]
+max_spend_gbp = 150
+irreversible = ["pay.marrowby-energy.test/switch"]
+
+[errand.water_bill]
+kind = "bill_check"
+title = "Check a water bill"
+triggers = ["water_bill"]
+goal = """
+A water bill arrived. Sign in to Ashcombe Water, find the matching bill on the
+portal, and check it against the paper copy we received (the figures from the
+document are given to you as extracted fields). If the portal and the document
+disagree, or the document's own arithmetic does not add up, draft a short, polite
+billing question on the portal's contact form naming the exact figures, and stop
+at the send step for the owner's approval. Never pay anything.
+"""
+start_url = "https://www.ashcombe-water.test/bills"
+allow_hosts = ["www.ashcombe-water.test"]
+credentials = ["ashcombe"]
+max_spend_gbp = 0
+irreversible = ["www.ashcombe-water.test/contact"]
+
+[errand.claim_followup]
+kind = "claim_followup"
+title = "Follow up an insurance claim"
+triggers = ["insurance_call"]
+goal = """
+After a phone call with Brightwell Home Cover about a claim, sign in to the insurer's
+portal and check that the claim exists and what its status and next step are.
+Report the claim number, status and the date we should hear back by. Read only:
+do not open, change or submit anything, and never send call recordings or
+passphrases anywhere.
+"""
+start_url = "https://www.brightwell-cover.test/claims"
+allow_hosts = ["www.brightwell-cover.test"]
+credentials = ["brightwell"]
+max_spend_gbp = 0
+irreversible = []

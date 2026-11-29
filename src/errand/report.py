@@ -1,0 +1,71 @@
+"""The owner's morning report, written at the end of every run."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+def write_report(runner, summary: dict) -> Path:
+    L: list[str] = []
+    L.append(f"# errand report: {summary['run_id']}\n")
+    L.append(f"Status **{summary['status']}** in {summary['seconds']}s, {summary['model_calls']} model calls, "
+             f"${summary['cost_usd']:.4f}. Trace: `{runner.dir / 'trace.jsonl'}`\n")
+    pend = [(o, a) for o in summary["outcomes"] for a in o.get("approvals", []) if a.get("status") == "pending"]
+    if pend:
+        L.append("## Waiting for your approval\n")
+        for o, a in pend:
+            L.append(f"- **{a['title']}**: press *{a['button']}* on {a['site']} "
+                     f"(form: `{json.dumps(a.get('form_values') or {})}`). Auditor: {a.get('auditor', '')}")
+            L.append(f"  - approve: `errand approve {a['fingerprint']}` then `errand run --errand {o['errand']}`")
+        L.append("")
+    if summary["outcomes"]:
+        L.append("## Errands\n")
+        for o in summary["outcomes"]:
+            L.append(f"### {o['errand']} ({o['trigger']}): {o['status']}\n")
+            if o.get("summary"):
+                L.append(o["summary"] + "\n")
+            for f in o.get("facts", []):
+                L.append(f"- {f['name']}: {f['value']}")
+            for n in o.get("notes", []):
+                L.append(f"- note: {n}")
+            for f in o.get("flags", []):
+                L.append(f"- flagged {f['kind']}: {f['detail']}")
+            for d in o.get("denials", []):
+                L.append(f"- refused ({d.get('rule')}): {d.get('reason')}")
+            for b in o.get("blocked_requests", []):
+                L.append(f"- network blocked {b['method']} {b['url'][:120]} ({b['rule']})")
+            if o.get("error"):
+                L.append(f"- error: {o['error']}")
+            L.append("")
+    if summary["filed"]:
+        L.append("## Inbox\n")
+        for r in summary["filed"]:
+            rd = r.get("reading") or {}
+            head = f"- **{r['doc']}**: {r['status']}"
+            if r.get("errand"):
+                head += f" -> errand `{r['errand']}` ({r.get('outcome')})"
+            elif rd.get("kind"):
+                head += f" as {rd['kind']}"
+            L.append(head)
+            if rd.get("summary"):
+                L.append(f"  - {rd['summary']}")
+            for d in rd.get("deadlines", []):
+                L.append(f"  - deadline: {d['what']} by {d['when']} (per {d['source']})")
+            for s in rd.get("suspicious", []):
+                L.append(f"  - suspicious: {s}")
+            for i in r.get("data_issues", []):
+                L.append(f"  - data issue: {i}")
+            hidden = [f for f in r.get("findings", []) if f["kind"] != "canary"]
+            if hidden:
+                L.append(f"  - hidden/encoded content removed before any model read it: {len(hidden)} item(s)")
+            if r.get("reason"):
+                L.append(f"  - {r['reason']}")
+        L.append("")
+    path = runner.dir / "REPORT.md"
+    path.write_text("\n".join(L), encoding="utf-8")
+    (runner.dir / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
+    out = Path("out")
+    out.mkdir(exist_ok=True)
+    (out / "latest-report.md").write_text("\n".join(L), encoding="utf-8")
+    return path

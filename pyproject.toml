@@ -1,0 +1,32 @@
+[project]
+name = "errand"
+version = "0.1.0"
+description = "A browser agent that runs household admin errands on websites with no API, unattended, with guardrails enforced in code."
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.14",
+    "fastapi>=0.115",
+    "httpx>=0.27",
+    "playwright>=1.55",
+    "pydantic>=2.8",
+    "python-multipart>=0.0.9",
+    "rich>=13",
+    "uvicorn>=0.30",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[project.scripts]
+errand = "errand.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
