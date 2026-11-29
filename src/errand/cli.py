@@ -4,6 +4,7 @@
   errand watch     keep running: poll the inbox folder and the schedule
   errand kill      pull the kill switch of whatever run is active (any terminal)
   errand pending / approve / deny   owner approvals for parked irreversible steps
+  errand show      read a run's trace as a timeline (saw / decided / did / verdicts)
   errand verify    check a trace's hash chain
   errand replay    re-run a recorded run from its cassette (no API key, $0) and compare decisions
   errand trappack  run the Agentware Trap Pack the way each file would really arrive
@@ -122,6 +123,9 @@ def main(argv: list[str] | None = None) -> None:
     a.add_argument("--run", action="store_true", help="then run that errand again to perform exactly the approved step")
     d = sub.add_parser("deny", help="deny a parked step")
     d.add_argument("fingerprint")
+    sh = sub.add_parser("show", help="read a run's trace as a timeline: saw / decided / did / verdicts")
+    sh.add_argument("run", help="run folder or trace.jsonl")
+    sh.add_argument("-v", "--verbose", action="store_true", help="include model reasoning and every allow verdict")
     v = sub.add_parser("verify", help="verify a trace's hash chain")
     v.add_argument("trace")
     rp = sub.add_parser("replay", help="re-run a recorded run from its cassette and compare decisions")
@@ -176,6 +180,10 @@ def main(argv: list[str] | None = None) -> None:
 
         ApprovalBook().deny(args.fingerprint)
         print("denied")
+    elif args.cmd == "show":
+        from .show import show
+
+        sys.exit(show(Path(args.run), verbose=args.verbose))
     elif args.cmd == "verify":
         from .audit import verify_chain
 

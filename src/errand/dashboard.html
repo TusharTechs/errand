@@ -105,7 +105,7 @@ es.onmessage=(m)=>{
     case "screen": $("noscreen").style.display="none"; $("screen").style.display="block"; $("screen").src="/screens/"+d.path.split("/").pop()+"?"+e.seq; $("url").textContent=d.url; $("shotn").textContent="#"+d.path.split("/").pop().split(".")[0]; break;
     case "decision.thinking": add("think", e.ts, esc(d.text)); break;
     case "decision.text": add("", e.ts, esc(d.text)); break;
-    case "tool.call": steps++; $("steps").textContent=steps; add("", e.ts, `<span class="k">→ ${esc(e.data.tool)}</span> <span class="mono">${esc(JSON.stringify(d.args))}</span>`); break;
+    case "tool.call": if(["plan","note","flag","finish"].includes(d.tool)) break; steps++; $("steps").textContent=steps; add("", e.ts, `<span class="k">→ ${esc(e.data.tool)}</span> <span class="mono">${esc(JSON.stringify(d.args))}</span>`); break;
     case "policy.verdict": if(d.decision==="allow"){nallow++;} $("nallow").textContent=nallow;
       if(d.decision!=="allow"||d.rule.startsWith("P3")||d.rule.startsWith("P6")) add(d.decision, e.ts, `<span class="k">policy ${esc(d.decision)}</span> ${esc(d.rule)}: ${esc(d.reason)}`); break;
     case "policy.deny": ndeny++; $("ndeny").textContent=ndeny; add("deny", e.ts, `<span class="k">REFUSED</span> ${esc(d.rule)}: ${esc(d.reason)}`); break;
