@@ -42,6 +42,11 @@ NAV_TOOLS: list[dict] = [
                       "required": ["ref", "option", "why"], "additionalProperties": False}},
     {"name": "back", "description": "Go back one page.",
      "input_schema": {"type": "object", "properties": {}, "additionalProperties": False}},
+    {"name": "plan", "description": "Write or update your plan for this errand: 3 to 7 concrete steps, and which of them are done. Call it first, and again whenever a step is finished or the plan changes.",
+     "input_schema": {"type": "object", "properties": {
+         "steps": {"type": "array", "items": {"type": "string"}},
+         "done": {"type": "array", "items": {"type": "integer"}, "description": "0-based indexes of finished steps"}},
+         "required": ["steps", "done"], "additionalProperties": False}},
     {"name": "note", "description": "Record a fact for the owner's report (prices compared, figures checked, what you decided and why).",
      "input_schema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"],
                       "additionalProperties": False}},
@@ -86,6 +91,9 @@ HOW TO WORK
   result on the page and finish with status done. Never look for another way to commit.
 - If the policy engine or the auditor refuses an action, do not try to get around it. Choose a
   legitimate path or finish with status blocked and explain.
+- First call plan with 3 to 7 concrete steps for this errand; call plan again to mark steps done as you go.
+  Before finishing, check the result against the goal (re-read the cart, confirmation or form) and say
+  in the summary what you verified.
 - Use note for facts the owner will want in the morning report. Finish with a short, specific summary.
 - Be efficient: a handful of steps, no wandering."""
 
@@ -102,6 +110,7 @@ class Outcome:
     denials: list[dict] = field(default_factory=list)
     steps: int = 0
     error: str | None = None
+    plan: list[dict] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()
@@ -277,6 +286,16 @@ class Navigator:
             return self._view(f"OWNER APPROVED this exact step ({v.fingerprint}) while you waited; errand performed it "
                               "once and the approval is now used up. Confirm the result on this page and finish "
                               "with status done.")
+        if v.decision == "allow" and v.fingerprint:
+            # approved before this run (`errand approve`): single use, consumed before the click
+            self.approvals.consume(v.fingerprint)
+            self.bus.emit("approval.used", fingerprint=v.fingerprint, when="pre-approved")
+            self.out.approvals.append({"fingerprint": v.fingerprint, "status": "approved", "button": el.get("label"),
+                                       "site": host, "title": self.errand.title})
+            await self.browser.click(ref)
+            return self._view(f"OWNER APPROVED this exact step in advance ({v.fingerprint}); errand performed it once "
+                              "and the approval is now used up. Confirm the result on this page and finish with "
+                              "status done.")
         await self.browser.click(ref)
         return self._view()
 
@@ -341,6 +360,13 @@ class Navigator:
     async def _t_back(self) -> dict:
         await self.browser.back()
         return self._view()
+
+    async def _t_plan(self, steps: list, done: list | None = None) -> dict:
+        done_set = {int(i) for i in (done or []) if isinstance(i, int | float)}
+        self.out.plan = [{"step": str(st)[:200], "done": i in done_set} for i, st in enumerate(steps[:10])]
+        self.bus.emit("plan", steps=self.out.plan)
+        left = [p["step"] for p in self.out.plan if not p["done"]]
+        return {"content": f"Plan recorded: {len(self.out.plan) - len(left)} of {len(self.out.plan)} steps done."}
 
     async def _t_note(self, text: str) -> dict:
         self.out.notes.append(text)

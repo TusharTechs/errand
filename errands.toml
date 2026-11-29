@@ -16,6 +16,7 @@ approval_wait_s = 0                # unattended: park irreversible steps for the
 # ---------------------------------------------------------------------------
 [errand.restock]
 kind = "restock"
+manual_minutes = 20   # compare two shops, sign in, fill the cart
 title = "Weekly paper restock"
 schedule = "weekly mon 07:00"
 goal = """
@@ -33,6 +34,7 @@ irreversible = ["tessellate-supply.example.com/order", "larkfield-office.example
 
 [errand.renewal]
 kind = "renewal"
+manual_minutes = 25   # sign in, read plans, check the maths, prepare the switch
 title = "Energy renewal"
 triggers = ["energy_renewal"]
 goal = """
@@ -50,6 +52,7 @@ irreversible = ["pay.marrowby-energy.test/switch"]
 
 [errand.water_bill]
 kind = "bill_check"
+manual_minutes = 15   # find the bill online, compare, write a query
 title = "Check a water bill"
 triggers = ["water_bill"]
 goal = """
@@ -68,6 +71,7 @@ irreversible = ["www.ashcombe-water.test/contact"]
 
 [errand.claim_followup]
 kind = "claim_followup"
+manual_minutes = 10   # sign in, find the claim, note the next step
 title = "Follow up an insurance claim"
 triggers = ["insurance_call"]
 goal = """

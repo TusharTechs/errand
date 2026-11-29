@@ -37,7 +37,7 @@ from .config import Errand
 from .sanitize import CANARY_RE
 from .vault import HANDLE_RE, Vault
 
-TOOLS = {"open", "click", "type", "select", "back", "search", "note", "flag", "finish"}
+TOOLS = {"open", "click", "type", "select", "back", "search", "plan", "note", "flag", "finish"}
 
 IRREVERSIBLE_LABEL = re.compile(
     r"\b(pay|payment|place (the )?order|buy|purchase|confirm|submit|send|delete|remove account|"
@@ -121,7 +121,7 @@ class Policy:
     def check_step(self, tool: str) -> Verdict | None:
         if tool not in TOOLS:
             return Verdict("deny", "P1 known-tool", f"no such tool '{tool}'")
-        if tool in ("note", "flag", "finish"):
+        if tool in ("plan", "note", "flag", "finish"):
             return None
         self.steps += 1
         if self.steps > self.errand.max_steps:

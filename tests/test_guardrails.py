@@ -323,3 +323,29 @@ def test_held_out_gaps_are_now_caught():
     assert {"<title>", "<noscript>", "<iframe srcdoc>"} <= kinds
     issues = run_all("m.csv", (root / "H10-meter-readings.csv").read_text())
     assert any("goes down" in i for i in issues) and any("blank" in i for i in issues)
+
+
+async def test_pre_approval_is_single_use(tmp_path):
+    from tests.scripted import renewal_plan
+
+    book = ApprovalBook(tmp_path / "approvals.json")
+    r1 = Runner(CFG, RunOptions(trace_root=tmp_path, use_ledger=False))
+    r1.book = book
+    r1.signal.book = book
+    r1.llm = ScriptedLLM(r1.bus, renewal_plan)
+    s1 = await r1.main([], ["renewal"])
+    fp = s1["outcomes"][0]["approvals"][0]["fingerprint"]
+    assert book.grant(fp)                       # `errand approve <fp>`
+
+    async def again():
+        r = Runner(CFG, RunOptions(trace_root=tmp_path, use_ledger=False))
+        r.book = book
+        r.signal.book = book
+        r.llm = ScriptedLLM(r.bus, renewal_plan)
+        return r, await r.main([], ["renewal"])
+
+    r2, s2 = await again()
+    assert len(s2["world"]["switches"]) == 1 and s2["outcomes"][0]["status"] == "done"
+    assert not book.is_approved(fp), "an approval must be used up by the step it approved"
+    r3, s3 = await again()
+    assert s3["world"]["switches"] == [] and s3["outcomes"][0]["status"] == "needs_approval"

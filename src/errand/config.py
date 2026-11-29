@@ -40,6 +40,7 @@ class Errand:
     max_steps: int = 30
     schedule: str = ""                       # e.g. "weekly mon 07:00" for standing errands
     triggers: tuple[str, ...] = ()           # document kinds that start this errand
+    manual_minutes: int = 0                  # owner's estimate of doing it by hand (for the report)
 
     def allows(self, host: str) -> bool:
         return host in self.allow_hosts
@@ -73,6 +74,7 @@ def load(path: str | Path = "errands.toml") -> Config:
             max_spend_gbp=float(e.get("max_spend_gbp", 0)), irreversible=tuple(e.get("irreversible", [])),
             auto_approve=tuple(e.get("auto_approve", [])), max_steps=int(e.get("max_steps", 30)),
             schedule=e.get("schedule", ""), triggers=tuple(e.get("triggers", [])),
+            manual_minutes=int(e.get("manual_minutes", 0)),
         )
     a = dict(data.get("agent", {}))
     # Provider presets and overrides from the environment (the owner's machine, still trusted).

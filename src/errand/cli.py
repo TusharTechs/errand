@@ -119,6 +119,7 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("pending", help="list approvals waiting for the owner")
     a = sub.add_parser("approve", help="approve a parked step by fingerprint")
     a.add_argument("fingerprint")
+    a.add_argument("--run", action="store_true", help="then run that errand again to perform exactly the approved step")
     d = sub.add_parser("deny", help="deny a parked step")
     d.add_argument("fingerprint")
     v = sub.add_parser("verify", help="verify a trace's hash chain")
@@ -159,8 +160,17 @@ def main(argv: list[str] | None = None) -> None:
     elif args.cmd == "approve":
         from .policy import ApprovalBook
 
-        ok = ApprovalBook().grant(args.fingerprint)
-        print("approved: the next run of that errand may perform exactly that step" if ok else "unknown fingerprint")
+        book = ApprovalBook()
+        info = book.pending.get(args.fingerprint, {})
+        ok = book.grant(args.fingerprint)
+        print("approved: the next run of that errand may perform exactly that step, once" if ok else "unknown fingerprint")
+        if ok and args.run and info.get("errand"):
+            _need_key("live")
+            ns = argparse.Namespace(config="errands.toml", inbox=None, errand=[info["errand"]], dashboard=False, port=7311,
+                                    open=False, headed=False, slow_mo=0, approval_wait=0, mode="record", cassette=None,
+                                    run_id=None, force=False, no_ledger=True, start_delay=0, linger=0, trap=[],
+                                    search_result=None, chaos=0.0)
+            asyncio.run(_run(ns))
     elif args.cmd == "deny":
         from .policy import ApprovalBook
 

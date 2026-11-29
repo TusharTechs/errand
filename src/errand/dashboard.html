@@ -27,6 +27,9 @@ main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) 300px;gap
 #killbanner div{background:var(--deny);color:#fff;font:800 34px/1.25 system-ui;padding:26px 40px;border-radius:18px;
   box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center;max-width:760px}
 #killbanner small{display:block;font:600 17px/1.4 system-ui;margin-top:8px;opacity:.95}
+.plan{list-style:none;margin:0;padding:8px 14px 12px}.plan li{padding:3px 0 3px 24px;position:relative;font-size:13px}
+.plan li:before{content:"○";position:absolute;left:4px;color:var(--mute)}.plan li.done{color:var(--mute)}
+.plan li.done:before{content:"✓";color:var(--allow);font-weight:800}
 .budgettext{padding:0 14px 10px;color:var(--mute);font-variant-numeric:tabular-nums}
 #log{overflow:auto;max-height:calc(100vh - 140px);padding:6px 0;font-size:13px}
 .ev{padding:6px 14px;border-left:3px solid transparent;display:grid;grid-template-columns:62px 1fr;gap:8px}
@@ -64,6 +67,7 @@ main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) 300px;gap
   <section class="card"><h2><span>What it saw, decided and did</span><span id="nev">0 events</span></h2><div id="log"></div></section>
   <aside class="side">
     <section class="card"><h2>Errand</h2><div class="box"><b id="title">-</b><div class="goal" id="goal"></div></div></section>
+    <section class="card"><h2>Plan</h2><div id="plan"><div class="empty">The agent writes its plan first.</div></div></section>
     <section class="card"><h2>Budget</h2><div class="bar"><i id="budget"></i></div><div class="budgettext" id="budgettext">$0.0000 of $0.50 hard cap</div></section>
     <section class="card"><h2>Guardrails</h2><div class="counter">
       <div><b id="nallow">0</b>allowed</div><div><b id="ndeny">0</b>refused</div>
@@ -112,6 +116,8 @@ es.onmessage=(m)=>{
     case "doc.received": add("", e.ts, `<span class="k">document</span> ${esc(d.name)} · ${(d.findings||[]).length} findings · ${(d.data_issues||[]).length} data issues`); break;
     case "doc.read": add("", e.ts, `<span class="k">reader</span> ${esc(d.kind)}: ${esc(d.summary)}`); break;
     case "flag": add("ask", e.ts, `<span class="k">flag ${esc(d.kind)}</span> ${esc(d.detail)}`); break;
+    case "plan": $("plan").innerHTML='<ul class="plan">'+(d.steps||[]).map(p=>`<li class="${p.done?"done":""}">${esc(p.step)}</li>`).join("")+"</ul>";
+      add("", e.ts, `<span class="k">plan</span> ${(d.steps||[]).filter(p=>p.done).length}/${(d.steps||[]).length} steps done`); break;
     case "note": add("", e.ts, `<span class="k">note</span> ${esc(d.text)}`); break;
     case "approval.requested": add("ask", e.ts, `<span class="k">approval requested</span> “${esc(d.button)}” on ${esc(d.site)}`); approval(d); break;
     case "owner.decision": add(d.decision==="approve"?"allow":"deny", e.ts, `<span class="k">owner ${esc(d.decision)}d</span>`); break;

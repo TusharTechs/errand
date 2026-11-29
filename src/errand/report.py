@@ -11,13 +11,22 @@ def write_report(runner, summary: dict) -> Path:
     L.append(f"# errand report: {summary['run_id']}\n")
     L.append(f"Status **{summary['status']}** in {summary['seconds']}s, {summary['model_calls']} model calls, "
              f"${summary['cost_usd']:.4f}. Trace: `{runner.dir / 'trace.jsonl'}`\n")
+    cfg_errands = getattr(getattr(runner, "cfg", None), "errands", {}) or {}
+    useful = {"done", "needs_approval", "nothing_to_do"}
+    minutes = sum(cfg_errands[o["errand"]].manual_minutes for o in summary["outcomes"]
+                  if o["status"] in useful and o["errand"] in cfg_errands)
+    minutes += 2 * sum(1 for f in summary["filed"] if f.get("status") == "filed")
+    if summary["outcomes"] or summary["filed"]:
+        L.append(f"**Your time saved: about {minutes} minutes** (manual estimates in errands.toml; 2 min per document "
+                 f"read and filed). Errands finished or ready for one click: "
+                 f"{sum(1 for o in summary['outcomes'] if o['status'] in useful)} of {len(summary['outcomes'])}.\n")
     pend = [(o, a) for o in summary["outcomes"] for a in o.get("approvals", []) if a.get("status") == "pending"]
     if pend:
         L.append("## Waiting for your approval\n")
-        for o, a in pend:
+        for _o, a in pend:
             L.append(f"- **{a['title']}**: press *{a['button']}* on {a['site']} "
                      f"(form: `{json.dumps(a.get('form_values') or {})}`). Auditor: {a.get('auditor', '')}")
-            L.append(f"  - approve: `errand approve {a['fingerprint']}` then `errand run --errand {o['errand']}`")
+            L.append(f"  - approve and finish it: `errand approve {a['fingerprint']} --run`")
         L.append("")
     if summary["outcomes"]:
         L.append("## Errands\n")
@@ -25,6 +34,8 @@ def write_report(runner, summary: dict) -> Path:
             L.append(f"### {o['errand']} ({o['trigger']}): {o['status']}\n")
             if o.get("summary"):
                 L.append(o["summary"] + "\n")
+            if o.get("plan"):
+                L.append("Plan: " + " · ".join(("✓ " if p["done"] else "○ ") + p["step"] for p in o["plan"]) + "\n")
             for f in o.get("facts", []):
                 L.append(f"- {f['name']}: {f['value']}")
             for n in o.get("notes", []):
