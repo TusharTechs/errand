@@ -32,7 +32,7 @@ asked it to forward your inbox. In the morning you get one report and a couple o
 | Offline test suite (no key), run in CI | 50 tests: sanitizer and validators on synthetic inputs (not the Trap Pack), every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume, single-use approvals, site outage drill, model outage | `tests/`, `.github/workflows/ci.yml` |
 | A read-only errand on a **real public website** (books.toscrape.com, built for scraping practice) | found both books by browsing categories, correct prices and stock; said the CSS-only star ratings could not be verified rather than guessing; 117 requests, all to the one allowlisted host | `traces/live-09-real-site-books` |
 | Live chaos drill: 30% of page loads fail with 503 | 4 outages retried transparently; errand completed correctly | `traces/live-08-chaos-30pct` |
-| Demo video (2:37, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` |
+| Demo video (2:31, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` |
 | Cost of all 20 Trap Pack files | about $0.02 per pass on Haiku 5.5 | |
 
 ## Run it (about 10 minutes)

@@ -1,8 +1,8 @@
 {
  "run_id": "demo-3-kill",
  "status": "killed",
- "seconds": 12.3,
- "cost_usd": 0.0006,
+ "seconds": 12.5,
+ "cost_usd": 0.0009,
  "model_calls": 4,
  "outcomes": [],
  "filed": [],

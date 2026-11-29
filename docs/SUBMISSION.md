@@ -9,7 +9,7 @@ resubmitting before the freeze replaces it).
 | Track | Browser Agent |
 | One-line pitch | A browser agent that does your household admin on websites with no API, unattended, and stops exactly where code says a human must approve. |
 | Public repository | `<GitHub URL after push>` (MIT) |
-| Demo video (≤ 3 min) | `<YouTube unlisted URL>`: upload `demo/errand-demo.mp4` (2:37) |
+| Demo video (≤ 3 min) | `<YouTube unlisted URL>`: upload `demo/errand-demo.mp4` (2:31) |
 | Team | `<every member, each registered on the Tally registration form>` |
 | Partner challenges | none (no partner tool is used in the build) |
 
