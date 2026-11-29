@@ -100,7 +100,7 @@ class LLM:
         if self.mode == "replay":
             if not self.cassette or not Path(self.cassette).exists():
                 raise FileNotFoundError(f"replay needs a cassette, got {self.cassette}")
-            self._tape = [json.loads(l) for l in Path(self.cassette).read_text().splitlines() if l.strip()]
+            self._tape = [json.loads(line) for line in Path(self.cassette).read_text().splitlines() if line.strip()]
         if self.mode == "record" and self.cassette:
             Path(self.cassette).parent.mkdir(parents=True, exist_ok=True)
             Path(self.cassette).write_text("")

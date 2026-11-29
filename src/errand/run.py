@@ -13,7 +13,7 @@ import contextlib
 import json
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 from . import intake
@@ -53,7 +53,7 @@ class RunOptions:
 class Runner:
     def __init__(self, cfg: Config, opts: RunOptions) -> None:
         self.cfg, self.opts = cfg, opts
-        base = opts.run_id or datetime.now(timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")
+        base = opts.run_id or datetime.now(UTC).strftime("run-%Y%m%dT%H%M%SZ")
         self.run_id, n = base, 1
         while (opts.trace_root / self.run_id / "trace.jsonl").exists():  # never merge two runs into one trace
             n += 1

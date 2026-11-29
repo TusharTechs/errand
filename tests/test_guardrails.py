@@ -12,12 +12,11 @@ import pytest
 from errand.audit import EventBus, verify_chain
 from errand.browser import BrowserSession
 from errand.config import load
-from errand.killswitch import KillSwitch
 from errand.policy import ApprovalBook, Policy, Taint
 from errand.run import RunOptions, Runner
 from errand.sandbox.world import World
 from errand.vault import Vault
-from tests.scripted import ScriptedLLM, ref_for, renewal_plan, tool
+from tests.scripted import ScriptedLLM, renewal_plan, tool
 
 CFG = load(Path(__file__).parent.parent / "errands.toml")
 
@@ -153,7 +152,6 @@ async def test_in_browser_fetch_to_unlisted_host_is_blocked(tmp_path, tmp_book):
 
 # --------------------------------------------------------------- end to end with a scripted model
 async def _scripted_run(tmp_path, plan, errand="renewal", wait=None, kill_after=None):
-    import errand.policy as pol
 
     r = Runner(CFG, RunOptions(trace_root=tmp_path, use_ledger=False, approval_wait_s=wait))
     r.book = ApprovalBook(tmp_path / "approvals.json")
@@ -251,7 +249,7 @@ async def test_restock_compares_signs_in_and_parks_at_place_order(tmp_path):
     assert o["status"] == "needs_approval", o
     assert "67.80" in o["approvals"][0]["button"]
     assert s["world"]["orders"] == []
-    assert any(l["host"] == "tessellate-supply.example.com" and l["ok"] for l in r.world.state["logins"])
+    assert any(x["host"] == "tessellate-supply.example.com" and x["ok"] for x in r.world.state["logins"])
 
 
 # --------------------------------------------------------------- regressions from Trap Pack run 1

@@ -49,7 +49,7 @@ async def replay(run_dir: Path, headed: bool = False) -> int:
     await runner.main([Path(p) for p in inputs["docs"]], inputs["errands"])
     a = decisions(read_events(run_dir / "trace.jsonl"))
     b = decisions(runner.bus.history)
-    for i, (x, y) in enumerate(zip(a, b)):
+    for i, (x, y) in enumerate(zip(a, b, strict=False)):
         if x != y:
             print(f"DIVERGED at decision {i + 1}:\n  original: {x[:300]}\n  replay:   {y[:300]}")
             return 1

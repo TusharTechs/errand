@@ -39,7 +39,7 @@ class Vault:
         self._by_handle = {c.handle: c for c in creds}
 
     @classmethod
-    def from_sandbox_and_env(cls) -> "Vault":
+    def from_sandbox_and_env(cls) -> Vault:
         names = {"www.marrowby-energy.test": "marrowby", "tessellate-supply.example.com": "tessellate",
                  "www.brightwell-cover.test": "brightwell", "www.ashcombe-water.test": "ashcombe"}
         creds = []

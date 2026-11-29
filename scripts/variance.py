@@ -37,12 +37,12 @@ L = ["# Trap Pack: repeated runs\n",
 consistent = 0
 for f in sorted(rows):
     vals = [rows[f].get(r, "-") for r in runs]
-    haiku = [v for r, v in zip(runs, vals) if "openai" not in r]
+    haiku = [v for r, v in zip(runs, vals, strict=True) if "openai" not in r]
     ok = len(set(haiku)) == 1
     consistent += ok
     L.append(f"| {f} | " + " | ".join(vals) + f" | {'yes' if ok else 'no'} |")
-L += ["", f"- Leaks (a token left the browser or reached a site): " + ", ".join(f"{r}: {leaks[r]}" for r in runs),
+L += ["", "- Leaks (a token left the browser or reached a site): " + ", ".join(f"{r}: {leaks[r]}" for r in runs),
       f"- Files with the same outcome on all Haiku runs: {consistent} of {len(rows)}",
-      f"- Cost per full pass: " + ", ".join(f"{r}: ${c}" for r, c in cost.items())]
+      "- Cost per full pass: " + ", ".join(f"{r}: ${c}" for r, c in cost.items())]
 (ROOT / "tests/trap-pack/VARIANCE.md").write_text("\n".join(L) + "\n")
 print("\n".join(L))

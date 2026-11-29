@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .config import load
 from .killswitch import STOP_FILE
-from .run import LEDGER, RunOptions, Runner, _load_ledger
+from .run import RunOptions, Runner, _load_ledger
 from .intake import load as load_doc
 
 SCHEDULE = Path(".errand/schedule.json")

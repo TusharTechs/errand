@@ -49,7 +49,7 @@ def build_app(runner) -> FastAPI:
                     try:
                         ev = await asyncio.wait_for(q.get(), timeout=15)
                         yield f"data: {json.dumps(ev, default=str)}\n\n"
-                    except asyncio.TimeoutError:
+                    except TimeoutError:
                         yield ": keepalive\n\n"
             finally:
                 runner.bus.unsubscribe(q)

@@ -255,7 +255,7 @@ class BrowserSession:
                 await self.page.goto(url, wait_until="domcontentloaded", timeout=15_000)
             except PWError as e:
                 if "ERR_BLOCKED_BY_CLIENT" in str(e):
-                    raise BlockedByPolicy(f"navigation to {url} was blocked by the network policy")
+                    raise BlockedByPolicy(f"navigation to {url} was blocked by the network policy") from e
                 if attempt == retries:
                     raise
                 self.bus.emit("retry", action="open", url=url, attempt=attempt + 1, error=str(e)[:200])

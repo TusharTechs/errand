@@ -14,7 +14,6 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import dataclass, field
-from typing import Any
 
 from .audit import EventBus
 from .browser import BlockedByPolicy, BrowserSession, field_kind, page_host
@@ -111,7 +110,7 @@ class Outcome:
 class Navigator:
     def __init__(self, cfg: Config, errand: Errand, llm: LLM, bus: EventBus, browser: BrowserSession,
                  policy: Policy, vault: Vault, approvals: ApprovalBook, kill: KillSwitch,
-                 approval_wait_s: float = 0.0, approval_signal: "ApprovalSignal | None" = None,
+                 approval_wait_s: float = 0.0, approval_signal: ApprovalSignal | None = None,
                  pace_s: float = 0.0) -> None:
         self.pace_s = pace_s  # display pacing for demos only: a pause after each action
         self.cfg, self.errand, self.llm, self.bus = cfg, errand, llm, bus
@@ -138,7 +137,7 @@ class Navigator:
                       allow_hosts=list(self.errand.allow_hosts), limit=self.errand.max_spend_gbp)
         idle = 0
         try:
-            for turn in range(self.errand.max_steps + 6):
+            for _turn in range(self.errand.max_steps + 6):
                 self.kill.check()
                 msg = await self.llm.create(
                     "navigator", model=self.cfg.model, max_tokens=8000, system=self.system_prompt(),
@@ -373,7 +372,7 @@ class ApprovalSignal:
         self._waiters[fp] = fut
         try:
             return await asyncio.wait_for(fut, timeout)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return "timeout"
         finally:
             self._waiters.pop(fp, None)

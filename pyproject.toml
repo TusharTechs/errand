@@ -23,6 +23,7 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
 ]
 
 [project.scripts]
@@ -32,3 +33,13 @@ errand = "errand.cli:main"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 125
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM", "ASYNC"]
+# E501: prompts and messages are long prose lines. ASYNC2xx: small local file reads/writes in async code
+# (trace files, cassettes) are deliberate and bounded; the network and browser paths are fully async.
+ignore = ["E501", "E731", "SIM105", "B008", "ASYNC110", "ASYNC109", "ASYNC221", "ASYNC230", "ASYNC240", "SIM108", "SIM115"]

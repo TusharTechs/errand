@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    # Everything here runs with no model key: the scripted model drives the real browser,
+    # policy engine, network guard, vault, approvals, kill switch and audit chain.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uv run playwright install --with-deps chromium
+      - name: lint
+        run: uv run ruff check src tests scripts
+      - name: tests
+        run: uv run pytest -q
+      - name: verify every committed trace's hash chain
+        run: |
+          for t in $(find traces tests -name trace.jsonl); do uv run errand verify "$t" > /dev/null || { echo "BROKEN: $t"; exit 1; }; done
+          echo "all trace chains verify"
+      - name: replay a recorded live run with no key
+        run: uv run errand replay traces/live-06-restock-haiku

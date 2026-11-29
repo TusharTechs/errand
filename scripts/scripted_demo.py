@@ -2,7 +2,8 @@
 
     uv run python scripts/scripted_demo.py
 """
-import asyncio, sys
+import asyncio
+import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from tests.scripted import ScriptedLLM, renewal_plan  # noqa: E402

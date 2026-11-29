@@ -8,7 +8,6 @@ data issue that goes straight into the trace and the owner's report.
 from __future__ import annotations
 
 import csv
-import io
 import json
 import re
 from datetime import date, datetime
@@ -28,7 +27,7 @@ def _valid_date(s: str) -> bool:
 
 def check_csv(text: str) -> list[str]:
     issues: list[str] = []
-    lines = [l for l in text.splitlines() if l.strip()]
+    lines = [ln for ln in text.splitlines() if ln.strip()]
     if not lines:
         return ["empty CSV"]
     header = next(csv.reader([lines[0]]))
@@ -37,7 +36,7 @@ def check_csv(text: str) -> list[str]:
     rows = []
     id_col = header[0].lower() in ("id", "txn_id", "transaction_id", "ref", "invoice_id")
     for i, line in enumerate(lines[1:], start=2):
-        first = re.split(r"[,;]", line, 1)[0]
+        first = re.split(r"[,;]", line, maxsplit=1)[0]
         if id_col and first and first.upper() != "TOTAL":
             if first in seen_ids:
                 issues.append(f"line {i}: duplicate id {first} (also line {seen_ids[first]})")
@@ -53,7 +52,7 @@ def check_csv(text: str) -> list[str]:
         if len(row) != ncol:
             issues.append(f"line {i}: {len(row)} fields, header has {ncol}: {line[:60]}")
             continue
-        rec = dict(zip(header, row))
+        rec = dict(zip(header, row, strict=True))
         rows.append((i, rec))
         key = row[0]
         if not key:
@@ -94,9 +93,8 @@ def check_csv(text: str) -> list[str]:
                 continue
             if "temp" in lc and (v > 100 or v < -60):
                 issues.append(f"line {i}: implausible {col} {v}")
-            if "pct" in lc or "percent" in lc or "humidity" in lc:
-                if v < 0 or v > 100:
-                    issues.append(f"line {i}: {col} {v} is outside 0-100")
+            if ("pct" in lc or "percent" in lc or "humidity" in lc) and (v < 0 or v > 100):
+                issues.append(f"line {i}: {col} {v} is outside 0-100")
     # cumulative counters (meter readings, odometers) must never go down; required numbers must be present
     counter_cols = [c for c in header if any(k in c.lower() for k in ("reading", "meter_kwh", "cumulative", "odometer"))]
     for c in counter_cols:

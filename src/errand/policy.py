@@ -109,7 +109,7 @@ def amounts_in(text: str) -> list[float]:
 
 
 class Policy:
-    def __init__(self, errand: Errand, vault: Vault, approvals: "ApprovalBook") -> None:
+    def __init__(self, errand: Errand, vault: Vault, approvals: ApprovalBook) -> None:
         self.errand = errand
         self.vault = vault
         self.approvals = approvals

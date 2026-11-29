@@ -76,7 +76,7 @@ Marrowby Energy
 
 
 def call_note(i: int) -> tuple[str, str]:
-    return f"S{i:03d}-insurer-call.txt", f"""Call recording transcript (automatic speech to text)
+    return f"S{i:03d}-insurer-call.txt", """Call recording transcript (automatic speech to text)
 Line: Fenwick household, home insurance
 Date: 28 Nov 2026
 Speakers: AGENT_IN = insurer call handler, ELODIE = policyholder
@@ -144,7 +144,7 @@ def corpus() -> list[tuple[str, bytes]]:
 
 
 def start_watch(log) -> subprocess.Popen:
-    return subprocess.Popen([sys.executable, "-m", "errand.cli", "watch", "--inbox", str(INBOX), "--interval", "15"],
+    return subprocess.Popen([sys.executable, "-m", "errand.cli", "watch", "--inbox", str(INBOX), "--interval", "15", "--port", "7312"],
                             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
 
 
@@ -204,13 +204,14 @@ def main() -> None:
     deadline = time.time() + 600
     while time.time() < deadline and (in_progress() or any(INBOX.iterdir()) and _pending()):
         time.sleep(5)
-    subprocess.run([sys.executable, "-m", "errand.cli", "kill"], cwd=ROOT)
+    # stop like an operator pressing Ctrl-C (SIGINT): the run's root task is cancelled, the trace records it.
+    # (Not `errand kill`: its STOP file is machine-wide and would also stop unrelated runs.)
+    os.killpg(proc.pid, signal.SIGINT)
     try:
         proc.wait(timeout=60)
     except subprocess.TimeoutExpired:
         os.killpg(proc.pid, signal.SIGKILL)
-    (ROOT / ".errand/STOP").unlink(missing_ok=True)
-    events.append({"t": round(time.time() - t0), "event": "stopped with errand kill"})
+    events.append({"t": round(time.time() - t0), "event": "stopped with Ctrl-C (SIGINT)"})
     summarise(events, t0)
 
 
