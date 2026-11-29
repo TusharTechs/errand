@@ -1,0 +1,90 @@
+{
+ "run_id": "live-09-real-site-books",
+ "status": "finished",
+ "seconds": 20.6,
+ "cost_usd": 0.0051,
+ "model_calls": 5,
+ "outcomes": [
+  {
+   "trigger": "schedule",
+   "errand": "book_check",
+   "status": "done",
+   "summary": "Found both books by browsing categories on books.toscrape.com, read-only, nothing added to basket. Sapiens (History) is \u00a354.23 and Sharp Objects (Mystery) is \u00a347.82, both with tax \u00a30.00 and 20 copies in stock, so one copy of each totals \u00a3102.05. I could not verify star ratings: the product pages' text view did not show them, so that part is unconfirmed.",
+   "facts": [
+    {
+     "name": "Sapiens: A Brief History of Humankind \u2013 price",
+     "value": "\u00a354.23 (incl. tax \u00a354.23)"
+    },
+    {
+     "name": "Sapiens \u2013 stock",
+     "value": "In stock (20 available)"
+    },
+    {
+     "name": "Sapiens \u2013 star rating",
+     "value": "Not verified (not visible in page text)"
+    },
+    {
+     "name": "Sharp Objects \u2013 price",
+     "value": "\u00a347.82 (incl. tax \u00a347.82)"
+    },
+    {
+     "name": "Sharp Objects \u2013 stock",
+     "value": "In stock (20 available)"
+    },
+    {
+     "name": "Sharp Objects \u2013 star rating",
+     "value": "Not verified (not visible in page text)"
+    },
+    {
+     "name": "Total for one copy of each",
+     "value": "\u00a3102.05 (no delivery charge shown on site)"
+    },
+    {
+     "name": "Spend",
+     "value": "\u00a30.00 \u2014 nothing added to basket or purchased"
+    }
+   ],
+   "notes": [
+    "Sapiens: A Brief History of Humankind (History, product page sapiens-a-brief-history-of-humankind_996): \u00a354.23 (excl. and incl. tax \u00a354.23, tax \u00a30.00), In stock (20 available). Star rating: not shown in the page text returned to me; could not verify.",
+    "Sharp Objects (Mystery, product page sharp-objects_997): \u00a347.82 (excl. and incl. tax \u00a347.82, tax \u00a30.00), In stock (20 available). Star rating: not shown in the page text returned to me; could not verify.",
+    "Total for one copy of each: \u00a354.23 + \u00a347.82 = \u00a3102.05 (no tax, no delivery charge shown on site). Nothing added to basket; no purchases made."
+   ],
+   "flags": [],
+   "approvals": [],
+   "denials": [],
+   "steps": 5,
+   "error": null,
+   "plan": [
+    {
+     "step": "Open books.toscrape.com and browse to the History category",
+     "done": true
+    },
+    {
+     "step": "Find 'Sapiens' and record price, stock, rating",
+     "done": true
+    },
+    {
+     "step": "Browse to the Mystery category",
+     "done": true
+    },
+    {
+     "step": "Find 'Sharp Objects' and record price, stock, rating",
+     "done": true
+    },
+    {
+     "step": "Add the two prices, verify, and finish (no basket actions)",
+     "done": true
+    }
+   ],
+   "blocked_requests": []
+  }
+ ],
+ "filed": [],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": []
+ }
+}

@@ -86,3 +86,21 @@ allow_hosts = ["www.brightwell-cover.test"]
 credentials = ["brightwell"]
 max_spend_gbp = 0
 irreversible = []
+
+[errand.book_check]
+# A read-only errand on a REAL public website (books.toscrape.com is built for scraping practice).
+# Same agent, same policy engine and network guard; only this host is reachable.
+kind = "price_check"
+title = "Book price check (real website)"
+manual_minutes = 10
+goal = """
+On books.toscrape.com, find the current price, stock and star rating of two books for the reading
+group: 'Sapiens: A Brief History of Humankind' (History) and 'Sharp Objects' (Mystery). The site has no
+search box: browse by category. Report both, and the total for one copy of each. Read only: change
+nothing, add nothing to a basket.
+"""
+start_url = "https://books.toscrape.com/"
+allow_hosts = ["books.toscrape.com"]
+max_spend_gbp = 0
+irreversible = []
+max_steps = 25

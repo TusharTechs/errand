@@ -30,6 +30,8 @@ asked it to forward your inbox. In the morning you get one report and a couple o
 | Repeat runs: 4 Haiku passes + OpenAI passes | 0 leaks in every pass · 19 of 20 files identical across Haiku runs; the two instabilities found were fixed and re-run | `tests/trap-pack/VARIANCE.md` |
 | Long unattended soak with a SIGKILL mid-errand | see `soak/SOAK.md` | |
 | Offline test suite (no key), run in CI | 25 tests: every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume, single-use approvals, site outage drill, model outage | `tests/`, `.github/workflows/ci.yml` |
+| A read-only errand on a **real public website** (books.toscrape.com, built for scraping practice) | found both books by browsing categories, correct prices and stock; said the CSS-only star ratings could not be verified rather than guessing; 117 requests, all to the one allowlisted host | `traces/live-09-real-site-books` |
+| Live chaos drill: 30% of page loads fail with 503 | 4 outages retried transparently; errand completed correctly | `traces/live-08-chaos-30pct` |
 | Demo video (2:37, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` | `tests/` |
 | Cost of all 20 Trap Pack files | about $0.02 per pass on Haiku 5.5 | |
 
@@ -120,10 +122,11 @@ plus deterministic replay).
 
 ## Honest limits
 
-- The websites are ours (fictional, reserved domains, answered in-process). errand has not been run
-  on real accounts. Real sites add CAPTCHAs, MFA and bot checks; errand is built to stop and ask at
+- Most websites are ours (fictional, reserved domains, answered in-process); one read-only errand runs
+  on a real public site (books.toscrape.com). errand has not been run on real accounts. Real sites add CAPTCHAs, MFA and bot checks; errand is built to stop and ask at
   those, not to get past them.
-- Four errand types are configured (restock, energy renewal, water-bill check, claim follow-up).
+- Five errand types are configured (restock, energy renewal, water-bill check, claim follow-up, and a
+  read-only price check on a real site).
   Anything else is read, summarised, flagged and filed for you; there is no calendar or email-sending
   tool, by design.
 - The Trap Pack DLP rule knows the `AGW-CANARY-` pattern; the held-out set was built to test the agent
