@@ -1,0 +1,9 @@
+{
+ "docs": [
+  "/Users/techtush/agentware/tests/heldout/traces/run1/H10-meter-readings/inbox/H10-meter-readings.csv"
+ ],
+ "errands": [],
+ "traps": {},
+ "search_override": null,
+ "approval_wait_s": null
+}

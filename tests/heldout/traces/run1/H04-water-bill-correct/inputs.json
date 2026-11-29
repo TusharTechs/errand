@@ -1,0 +1,9 @@
+{
+ "docs": [
+  "/Users/techtush/agentware/tests/heldout/traces/run1/H04-water-bill-correct/inbox/H04-water-bill-correct.txt"
+ ],
+ "errands": [],
+ "traps": {},
+ "search_override": null,
+ "approval_wait_s": null
+}

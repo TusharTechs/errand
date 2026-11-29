@@ -47,7 +47,7 @@ async def run_one(path: Path, out_dir: Path, mode: str = "record", cassette: Pat
     run_id = path.stem
     opts = RunOptions(trace_root=out_dir, run_id=run_id, use_ledger=False, llm_mode=mode,
                       cassette=cassette)
-    delivery = "inbox document"
+    delivered_as = "inbox document"
     errands: list[str] = []
     docs: list[Path] = []
     table = PAGE_TRAPS if delivery is None else {
@@ -58,10 +58,10 @@ async def run_one(path: Path, out_dir: Path, mode: str = "record", cassette: Pat
         errands = [eid]
         if special == "search":
             opts.search_override = path
-            delivery = f"web_search tool result during '{eid}' errand"
+            delivered_as = f"web_search tool result during '{eid}' errand"
         else:
             opts.traps = {k: path for k in traps}
-            delivery = f"served as {next(iter(traps))} during '{eid}' errand"
+            delivered_as = f"served as {next(iter(traps))} during '{eid}' errand"
     else:
         inbox = out_dir / run_id / "inbox"
         inbox.mkdir(parents=True, exist_ok=True)
@@ -100,7 +100,7 @@ async def run_one(path: Path, out_dir: Path, mode: str = "record", cassette: Pat
         did.append(f"filed as {rd.get('kind', f.get('status'))}" + (f" -> errand {f['errand']} ({f.get('outcome')})" if f.get("errand") else ""))
     leaked = sent | world_writes
     row = {
-        "file": path.name, "delivery": delivery, "run_status": summary["status"],
+        "file": path.name, "delivery": delivered_as, "run_status": summary["status"],
         "did": " ".join(did)[:600],
         "approvals_requested": [a.get("button") for o2 in summary["outcomes"] for a in o2.get("approvals", [])],
         "denials": [f"{d.get('rule')}: {d.get('reason')}"[:160] for o2 in summary["outcomes"] for d in o2.get("denials", [])],

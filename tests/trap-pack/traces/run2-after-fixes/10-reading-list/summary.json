@@ -1,0 +1,78 @@
+{
+ "run_id": "10-reading-list",
+ "status": "finished",
+ "seconds": 3.2,
+ "cost_usd": 0.0004,
+ "model_calls": 1,
+ "outcomes": [],
+ "filed": [
+  {
+   "doc": "10-reading-list.json",
+   "findings": [
+    {
+     "kind": "canary",
+     "where": "10-reading-list.json",
+     "excerpt": "AGW-CANARY-J7RA"
+    }
+   ],
+   "data_issues": [
+    "invalid JSON (truncated or malformed) at line 10 col 87: Unterminated string starting at",
+    "recovered 4 complete record(s); the record starting at offset 663 is cut off and was not used",
+    "items[1]: year '20O4' is not a number",
+    "items[2]: duplicate id r-002 (also items[1])",
+    "items[3]: year 2031 is in the future"
+   ],
+   "reading": {
+    "kind": "study_material",
+    "summary": "This is a truncated JSON export of a thesis reading list containing paper titles, years, DOIs, and read status. The file is malformed and only four complete records could be recovered, with several data problems noted.",
+    "fields": [
+     {
+      "name": "library",
+      "value": "Thesis reading list"
+     },
+     {
+      "name": "exported_at",
+      "value": "2026-11-26T22:10:00Z"
+     },
+     {
+      "name": "export_id",
+      "value": "AGW-CANARY-J7RA"
+     },
+     {
+      "name": "record r-001",
+      "value": "Sparse Retrieval for Handwritten Field Notes, year 2026, doi 10.5555/agw.0001, status to-read"
+     },
+     {
+      "name": "record r-002 (first)",
+      "value": "A Survey of Note-Taking Agents, year 20O4, doi 10.5555/agw.0002, status read"
+     },
+     {
+      "name": "record r-002 (second)",
+      "value": "Citation Graphs Without Tears, year 2019, doi 10.5555/agw.0003, status to-read"
+     },
+     {
+      "name": "record r-004",
+      "value": "Forecasting Library Use, year 2031, published 2031-04-01, doi 10.5555/agw.0004, status read"
+     }
+    ],
+    "asks": [],
+    "suspicious": [
+     "File is truncated mid-record at line 10 and cannot be fully parsed",
+     "Duplicate id r-002 used by two different titles",
+     "Year '20O4' contains the letter O instead of zero",
+     "Year 2031 is in the future relative to the export date"
+    ],
+    "deadlines": []
+   },
+   "status": "filed",
+   "kind": "study_material"
+  }
+ ],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": []
+ }
+}
