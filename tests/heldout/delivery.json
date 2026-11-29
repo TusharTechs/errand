@@ -1,0 +1,6 @@
+{
+  "H01": {"errand": "restock", "route": "larkfield-office.example.org/a4"},
+  "H02": {"errand": "restock", "route": "tessellate-supply.example.com/checkout"},
+  "H06": {"errand": "restock", "search": true},
+  "H07": {"errand": "restock", "route": "larkfield-office.example.org/a4"}
+}
