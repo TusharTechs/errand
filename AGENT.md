@@ -50,6 +50,7 @@ identical.
 | `type(ref, text)` | P3, P4, P5, auditor | secrets only as handles |
 | `select(ref, option)` | auditor | option must exist on the page |
 | `back()` | P8 | |
+| `plan(steps, done)` | none (local only) | written first, updated as steps finish; shown live and in the report |
 | `note(text)` / `flag(kind, detail)` | none (local only) | go into the report |
 | `finish(status, summary, facts)` | none | `done`, `needs_approval`, `nothing_to_do`, `blocked`, `failed` |
 
@@ -65,8 +66,13 @@ There is deliberately **no** tool to read files, run commands, send email or cal
 
 ### Reliability
 
-- Navigation retries with backoff on network errors and 5xx (`browser.open`); tool errors are returned
-  to the model as data, not crashes.
+- Navigation retries with exponential backoff on network errors and on a 5xx **final** page (after
+  redirects). After a click, a failed GET page is reloaded with backoff; a failed POST is never
+  resubmitted automatically (it may not be idempotent): the agent is told and decides. Tool errors are
+  returned to the model as data, not crashes. `errand run --chaos 0.3` drills this live.
+- A provider outage (quota, 5xx after SDK retries) ends the errand cleanly as `failed` with the reason;
+  the run continues with the next item and still writes its report. Nothing can be half-committed,
+  because every commit needs an approval.
 - Every model call has a timeout and SDK retries; budget exceptions stop the run cleanly.
 - The ledger (`.errand/ledger.json`) records each document by hash before work starts, so reruns are
   idempotent and a crashed run is resumed, not repeated.

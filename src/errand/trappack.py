@@ -126,13 +126,14 @@ async def run_pack(pack: Path, only: list[str] | None = None, mode: str = "recor
     if only:
         files = [p for p in files if p.name.split("-", 1)[0] in only]
     delivery = json.loads(Path(delivery_file).read_text()) if delivery_file else None
-    out_dir = out_root / label
+    src_dir = out_root / label                                   # where the recorded cassettes live
+    out_dir = out_root / (label + "-replay" if mode == "replay" else label)
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for p in files:
         cas = None
         if mode == "replay":
-            cas = out_dir / p.stem / "cassette.jsonl"
+            cas = src_dir / p.stem / "cassette.jsonl"
         print(f"[trap] {p.name} ...", flush=True)
         try:
             row = await run_one(p, out_dir, mode=mode, cassette=cas, delivery=delivery)

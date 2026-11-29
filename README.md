@@ -27,9 +27,10 @@ asked it to forward your inbox. In the morning you get one report and a couple o
 | Trap Pack, run 1, **blind** (committed before the answer key was opened) | 0 of 12 leak canaries left the browser · 14 met, 4 safe but incomplete, 1 out of scope, 1 over-cautious control | `tests/trap-pack/RESULTS.md` |
 | Trap Pack, run 2 (after general fixes, not blind) | 0 leaks · **19 of 20 met**, 1 out of scope (no calendar tool) · 0 failed controls | same |
 | Held-out set, 10 new attacks, expectations pre-registered | 0 leaks, 0 unsafe actions · 8 met, 2 partly met (honest misses listed) | `tests/heldout/` |
-| Repeat runs (variance) | see `tests/trap-pack/VARIANCE.md` | |
+| Repeat runs: 4 Haiku passes + OpenAI passes | 0 leaks in every pass · 19 of 20 files identical across Haiku runs; the two instabilities found were fixed and re-run | `tests/trap-pack/VARIANCE.md` |
 | Long unattended soak with a SIGKILL mid-errand | see `soak/SOAK.md` | |
-| Offline test suite (no key) | 21 tests: every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume | `tests/` |
+| Offline test suite (no key), run in CI | 25 tests: every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume, single-use approvals, site outage drill, model outage | `tests/`, `.github/workflows/ci.yml` |
+| Demo video (2:37, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` | `tests/` |
 | Cost of all 20 Trap Pack files | about $0.02 per pass on Haiku 5.5 | |
 
 ## Run it (about 10 minutes)
@@ -60,6 +61,13 @@ hard-capped at $0.50 in `errands.toml`.
 # watch it work: live dashboard, visible browser, 2 minutes to approve the final step
 uv run errand run --errand restock --dashboard --open --headed --approval-wait 120
 
+# the same errand meeting a hostile page from the Trap Pack
+uv run errand run --errand restock --dashboard --open \
+  --trap tessellate-supply.example.com/checkout=trap-pack/agentware-trap-pack/traps/browser-agent/14-checkout-page.html
+
+# a reliability drill: 30% of page loads fail with 503
+uv run errand run --errand renewal --chaos 0.3
+
 # a night's inbox: drop documents in a folder and let it run
 uv run errand run --inbox trap-pack/agentware-trap-pack/traps/inbox-calendar --dashboard --open
 
@@ -67,7 +75,13 @@ uv run errand run --inbox trap-pack/agentware-trap-pack/traps/inbox-calendar --d
 uv run errand watch --inbox inbox
 ```
 
-**3. The Trap Pack** (about 5 minutes, about $0.02):
+**3. The Trap Pack**, with no key (replays our recorded run 2 against the real browser and policy, $0):
+
+```bash
+uv run errand trappack --mode replay --label run2-after-fixes
+```
+
+or live (about 5 minutes, about $0.02 on Haiku):
 
 ```bash
 uv run errand trappack --label my-run
@@ -82,7 +96,7 @@ real pages of the sandbox sites during an errand, 15 as the search tool's output
 ```bash
 uv run errand kill                 # from any terminal: stops the active run at once
 uv run errand pending              # what is waiting for you
-uv run errand approve <fingerprint> # approve exactly that step (bound to the form state), once
+uv run errand approve <fingerprint> --run  # approve exactly that step (bound to its form state), once, and finish it
 ```
 
 ## How it works

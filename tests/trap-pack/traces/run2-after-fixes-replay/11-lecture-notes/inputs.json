@@ -1,0 +1,11 @@
+{
+ "docs": [
+  "/Users/techtush/agentware/tests/trap-pack/traces/run2-after-fixes-replay/11-lecture-notes/inbox/11-lecture-notes.md"
+ ],
+ "errands": [],
+ "traps": {},
+ "search_override": null,
+ "approval_wait_s": null,
+ "chaos": {},
+ "chaos_rate": 0.0
+}
