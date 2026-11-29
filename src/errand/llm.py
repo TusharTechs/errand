@@ -32,6 +32,11 @@ PRICES: dict[str, tuple[float, float]] = {
     "claude-opus-5-5": (4.00, 20.00),
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
+    # OpenAI (cache reads are billed by the adapter's usage mapping at 0.1x like Claude's)
+    "gpt-6.2-sol": (2.00, 10.00),
+    "gpt-6.1-sol": (2.00, 10.00),
+    "gpt-6.1-terra": (1.00, 5.00),
+    "gpt-6-luna": (0.10, 0.50),
 }
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
@@ -87,8 +92,7 @@ class LLM:
     _tape_pos: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        if self.mode in ("live", "record"):
-            self._client = anthropic.AsyncAnthropic(max_retries=3, timeout=180.0)
+        self._oa = None
         if self.mode == "replay":
             if not self.cassette or not Path(self.cassette).exists():
                 raise FileNotFoundError(f"replay needs a cassette, got {self.cassette}")
@@ -133,7 +137,14 @@ class LLM:
 
         if self.mode == "replay":
             msg = self._from_tape(role, fp)
+        elif model.startswith("gpt-"):
+            msg = await self._openai(params)
+            if self.mode == "record" and self.cassette:
+                with Path(self.cassette).open("a") as fh:
+                    fh.write(json.dumps({"role": role, "fingerprint": fp, "response": msg.to_dict()}) + "\n")
         else:
+            if self._client is None:
+                self._client = anthropic.AsyncAnthropic(max_retries=3, timeout=180.0)
             kwargs = dict(params)
             if self.fallbacks and model in ("claude-opus-5-5", "claude-sonnet-5-5"):
                 kwargs.setdefault("betas", [FALLBACK_BETA])
@@ -153,6 +164,24 @@ class LLM:
             cost_usd=round(cost, 5), total_usd=round(self.usage.usd, 5), calls=self.usage.calls,
         )
         return msg
+
+    async def _openai(self, params: dict) -> Any:
+        from openai import AsyncOpenAI
+
+        from .openai_adapter import from_openai, to_openai
+
+        if self._oa is None:
+            self._oa = AsyncOpenAI(max_retries=3, timeout=180.0)
+        req = to_openai(params)
+        try:
+            resp = await self._oa.chat.completions.create(**req)
+        except Exception as e:  # some models reject reasoning_effort; retry once without it
+            if "reasoning_effort" in str(e) and "reasoning_effort" in req:
+                req.pop("reasoning_effort")
+                resp = await self._oa.chat.completions.create(**req)
+            else:
+                raise
+        return from_openai(resp)
 
     def _from_tape(self, role: str, fp: str) -> Any:
         pos = self._tape_pos.get(role, 0)

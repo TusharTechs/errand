@@ -32,9 +32,9 @@ def _load_dotenv(path: Path = Path(".env")) -> None:
 
 
 def _need_key(mode: str) -> None:
-    if mode != "replay" and not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
-        sys.exit("No ANTHROPIC_API_KEY found. Put it in .env (see .env.example), or use --replay to run a recorded "
-                 "run with no key and no cost.")
+    if mode != "replay" and not any(os.environ.get(k) for k in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY")):
+        sys.exit("No ANTHROPIC_API_KEY or OPENAI_API_KEY found. Put one in .env (see .env.example), or use "
+                 "`errand replay` to re-run a recorded run with no key and no cost.")
 
 
 async def _run(args) -> dict:

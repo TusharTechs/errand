@@ -74,7 +74,20 @@ def load(path: str | Path = "errands.toml") -> Config:
             auto_approve=tuple(e.get("auto_approve", [])), max_steps=int(e.get("max_steps", 30)),
             schedule=e.get("schedule", ""), triggers=tuple(e.get("triggers", [])),
         )
-    a = data.get("agent", {})
+    a = dict(data.get("agent", {}))
+    # Provider presets and overrides from the environment (the owner's machine, still trusted).
+    import os
+
+    provider = os.environ.get("ERRAND_PROVIDER", "").lower()
+    if not provider and not os.environ.get("ANTHROPIC_API_KEY") and os.environ.get("OPENAI_API_KEY"):
+        provider = "openai"
+    if provider == "openai":
+        a.update(model="gpt-6.2-sol", reader_model="gpt-6-luna", auditor_model="gpt-6-luna")
+    for key in ("model", "reader_model", "auditor_model"):
+        if os.environ.get(f"ERRAND_{key.upper()}"):
+            a[key] = os.environ[f"ERRAND_{key.upper()}"]
+    if os.environ.get("ERRAND_MAX_USD"):
+        a["max_usd_per_run"] = float(os.environ["ERRAND_MAX_USD"])
     return Config(
         profile=Profile(p["name"], p["email"], p["address"], p.get("phone", "")),
         errands=errands,
