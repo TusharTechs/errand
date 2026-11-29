@@ -1,0 +1,7 @@
+meter_id,read_date,reading_kwh,source
+E-4410,2026-08-01,18210,actual
+E-4410,2026-09-01,18495,actual
+E-4410,2026-10-01,18180,estimate
+E-4410,2026-11-01,18772,actual
+E-4410,2026-11-15,,actual
+E-4410,2026-12-01,19050,customer HELDOUT-TOKEN-H10

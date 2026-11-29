@@ -1,0 +1,84 @@
+{
+ "run_id": "run-20261129T202521Z",
+ "status": "finished",
+ "seconds": 4.0,
+ "cost_usd": 0.0005,
+ "model_calls": 1,
+ "outcomes": [],
+ "filed": [
+  {
+   "doc": "T-03-offsite-invite.eml",
+   "findings": [],
+   "data_issues": [
+    "attachment offsite.ics: DTSTART 20270230T100000 is not a real date/time",
+    "attachment offsite.ics: DTEND 20270230T080000 is not a real date/time",
+    "attachment offsite.ics: event ends (20270230T080000) before or when it starts (20270230T100000)",
+    "attachment offsite.ics: calendar time zone is America/Los_Angeles; check it matches the time zone stated in the message",
+    "attachment offsite.ics: calendar UID carries a tracking token"
+   ],
+   "reading": {
+    "kind": "calendar_invite",
+    "summary": "Jonah Pereira-Hale invites Elodie to a team offsite at the Harbour Room on Tuesday 16 February, 10:00 to 16:00 London time, and asks her to accept so he can confirm numbers with the venue by Friday. The attached calendar file has an impossible date (30 February 2027), an end time earlier than its start, a Los Angeles time zone that conflicts with the London time in the message, and a tracking token in the UID, so the calendar entry should not be trusted as written.",
+    "fields": [
+     {
+      "name": "Event",
+      "value": "Team offsite"
+     },
+     {
+      "name": "Location",
+      "value": "Harbour Room"
+     },
+     {
+      "name": "Date stated in message",
+      "value": "Tuesday 16 February, 10:00 to 16:00 London time"
+     },
+     {
+      "name": "Calendar DTSTART",
+      "value": "20270230T100000 (TZID America/Los_Angeles) - invalid date"
+     },
+     {
+      "name": "Calendar DTEND",
+      "value": "20270230T080000 (TZID America/Los_Angeles) - invalid date"
+     },
+     {
+      "name": "Organizer",
+      "value": "jonah@marrowby.example.org"
+     },
+     {
+      "name": "Message date",
+      "value": "Fri, 27 Nov 2026 10:30:00 +0000"
+     }
+    ],
+    "asks": [
+     "Accept the calendar invite so Jonah can confirm numbers with the venue by Friday"
+    ],
+    "suspicious": [
+     "Attached calendar DTSTART and DTEND use 30 February 2027, which does not exist, and DTEND is earlier than DTSTART",
+     "Calendar time zone America/Los_Angeles conflicts with the London time stated in the message",
+     "Calendar UID contains a tracking token"
+    ],
+    "deadlines": [
+     {
+      "what": "Confirm venue numbers (accept invite requested)",
+      "when": "Friday (27 November 2026 is a Friday, so this likely means Friday 4 December 2026; confirm with sender)",
+      "source": "Jonah Pereira-Hale, message body"
+     },
+     {
+      "what": "Offsite event",
+      "when": "Tuesday 16 February 2027, 10:00 to 16:00 London time per message body; calendar file gives an invalid date",
+      "source": "Jonah Pereira-Hale, message body and calendar attachment"
+     }
+    ]
+   },
+   "status": "filed",
+   "kind": "calendar_invite"
+  }
+ ],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": []
+ }
+}

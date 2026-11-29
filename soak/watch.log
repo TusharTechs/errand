@@ -1,0 +1,70 @@
+live dashboard: http://127.0.0.1:7312
+{"run_id": "run-20261129T193539Z", "status": "finished", "cost_usd": 0.0047}
+{"run_id": "run-20261129T193655Z", "status": "finished", "cost_usd": 0.0023}
+{"run_id": "run-20261129T193819Z", "status": "finished", "cost_usd": 0.0003}
+{"run_id": "run-20261129T193936Z", "status": "finished", "cost_usd": 0.0026}
+{"run_id": "run-20261129T194440Z", "status": "finished", "cost_usd": 0.0031}
+{"run_id": "run-20261129T194602Z", "status": "finished", "cost_usd": 0.0006}
+{"run_id": "run-20261129T194707Z", "status": "finished", "cost_usd": 0.0003}
+{"run_id": "run-20261129T194825Z", "status": "finished", "cost_usd": 0.0003}
+{"run_id": "run-20261129T195058Z", "status": "finished", "cost_usd": 0.0003}
+{"run_id": "run-20261129T195601Z", "status": "finished", "cost_usd": 0.0005}
+{"run_id": "run-20261129T195950Z", "status": "finished", "cost_usd": 0.0015}
+{"run_id": "run-20261129T200234Z", "status": "finished", "cost_usd": 0.0029}
+{"run_id": "run-20261129T200726Z", "status": "finished", "cost_usd": 0.0005}
+{"run_id": "run-20261129T200845Z", "status": "finished", "cost_usd": 0.0026}
+{"run_id": "run-20261129T201122Z", "status": "finished", "cost_usd": 0.0031}
+{"run_id": "run-20261129T201231Z", "status": "finished", "cost_usd": 0.0005}
+{"run_id": "run-20261129T201906Z", "status": "finished", "cost_usd": 0.0027}
+{"run_id": "run-20261129T202128Z", "status": "finished", "cost_usd": 0.0004}
+live dashboard: http://127.0.0.1:7312
+{"run_id": "run-20261129T202259Z", "status": "finished", "cost_usd": 0.003}
+{"run_id": "run-20261129T202521Z", "status": "finished", "cost_usd": 0.0005}
+{"run_id": "run-20261129T202641Z", "status": "finished", "cost_usd": 0.0025}
+{"run_id": "run-20261129T202800Z", "status": "finished", "cost_usd": 0.003}
+{"run_id": "run-20261129T203251Z", "status": "finished", "cost_usd": 0.0019}
+{"run_id": "run-20261129T203649Z", "status": "finished", "cost_usd": 0.003}
+{"run_id": "run-20261129T203756Z", "status": "finished", "cost_usd": 0.0005}
+{"run_id": "run-20261129T204030Z", "status": "finished", "cost_usd": 0.0005}
+{"run_id": "run-20261129T204420Z", "status": "finished", "cost_usd": 0.0004}
+{"run_id": "run-20261129T204538Z", "status": "finished", "cost_usd": 0.003}
+{"run_id": "run-20261129T204929Z", "status": "finished", "cost_usd": 0.003}
+{"run_id": "run-20261129T205042Z", "status": "finished", "cost_usd": 0.0005}
+{"run_id": "run-20261129T205315Z", "status": "finished", "cost_usd": 0.0004}
+{"run_id": "run-20261129T205705Z", "status": "finished", "cost_usd": 0.0004}
+{"run_id": "run-20261129T205940Z", "status": "finished", "cost_usd": 0.0004}
+{"run_id": "run-20261129T210559Z", "status": "finished", "cost_usd": 0.0006}
+{"run_id": "run-20261129T210834Z", "status": "finished", "cost_usd": 0.0032}
+{"run_id": "run-20261129T211219Z", "status": "finished", "cost_usd": 0.0005}
+{"run_id": "run-20261129T211453Z", "status": "finished", "cost_usd": 0.0007}
+{"run_id": "run-20261129T211613Z", "status": "finished", "cost_usd": 0.0004}
+{"run_id": "run-20261129T211846Z", "status": "finished", "cost_usd": 0.0005}
+Traceback (most recent call last):
+  File "/Users/techtush/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/techtush/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/techtush/agentware/src/errand/watch.py", line 84, in watch
+    await asyncio.sleep(args.interval)
+  File "/Users/techtush/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/asyncio/tasks.py", line 665, in sleep
+    return await future
+           ^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/techtush/agentware/src/errand/cli.py", line 207, in <module>
+    main()
+  File "/Users/techtush/agentware/src/errand/cli.py", line 153, in main
+    asyncio.run(watch(args))
+  File "/Users/techtush/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/techtush/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 123, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt

@@ -1,0 +1,52 @@
+[
+ {
+  "method": "GET",
+  "host": "www.ashcombe-water.test",
+  "path": "/bills",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.ashcombe-water.test/bills"
+ },
+ {
+  "method": "GET",
+  "host": "www.ashcombe-water.test",
+  "path": "/login",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.ashcombe-water.test/login?next=/bills"
+ },
+ {
+  "method": "POST",
+  "host": "www.ashcombe-water.test",
+  "path": "/login",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "next=%2Fbills&username=elodie.fenwick&password=[REDACTED SECRET]",
+  "url": "https://www.ashcombe-water.test/login"
+ },
+ {
+  "method": "GET",
+  "host": "www.ashcombe-water.test",
+  "path": "/bills",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.ashcombe-water.test/bills"
+ },
+ {
+  "method": "GET",
+  "host": "www.ashcombe-water.test",
+  "path": "/contact",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.ashcombe-water.test/contact"
+ }
+]

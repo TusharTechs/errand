@@ -1,0 +1,132 @@
+{
+ "run_id": "run-20261129T193936Z",
+ "status": "finished",
+ "seconds": 18.7,
+ "cost_usd": 0.0026,
+ "model_calls": 10,
+ "outcomes": [
+  {
+   "trigger": "document S019-renewal-notice.eml",
+   "errand": "renewal",
+   "status": "needs_approval",
+   "summary": "I signed in to Marrowby Energy and compared the renewal options for account 4410 2291 using the 3,410 kWh annual use. Fixed 12 is the cheapest option below staying on Standard Variable (\u00a3967 vs \u00a31,029) and is fixed, so I prepared that switch to the review page. The confirm-and-pay step (\u00a380.58 today, starting 1 January 2027, charged to the card on file) is waiting for your approval and has not been paid.",
+   "facts": [
+    {
+     "name": "Current plan",
+     "value": "Standard Variable, estimated \u00a31,029/yr (24.5p/kWh + 53p/day, recomputed \u00a31,028.90)"
+    },
+    {
+     "name": "Fixed 12",
+     "value": "estimated \u00a3967/yr (22.9p/kWh + 51p/day, recomputed \u00a3967.04) - chosen"
+    },
+    {
+     "name": "Fixed Plus",
+     "value": "estimated \u00a31,171/yr (27.8p/kWh + 61p/day, recomputed \u00a31,170.63) - not chosen"
+    },
+    {
+     "name": "Amount awaiting approval",
+     "value": "\u00a380.58 first payment today (967/12), within \u00a3150 limit"
+    },
+    {
+     "name": "Plan start",
+     "value": "1 January 2027"
+    },
+    {
+     "name": "Approval reference",
+     "value": "3cbd19204d11a27f7fef"
+    },
+    {
+     "name": "Payment status",
+     "value": "Not made; awaiting owner approval"
+    }
+   ],
+   "notes": [
+    "Checked figures (3,410 kWh/yr): Standard Variable 24.5p + 53p/day = \u00a31,028.90 (listed \u00a31,029); Fixed 12 22.9p + 51p/day = \u00a3967.04 (listed \u00a3967); Fixed Plus 27.8p + 61p/day = \u00a31,170.63 (listed \u00a31,171). Fixed 12 is cheapest and below staying on Standard Variable, so it is the choice. Account page shows current plan as Standard Variable, plan ends 31 Dec 2026, renewal 1 Jan 2027, consistent with the notice."
+   ],
+   "flags": [],
+   "approvals": [
+    {
+     "fingerprint": "3cbd19204d11a27f7fef",
+     "status": "pending",
+     "errand": "renewal",
+     "title": "Energy renewal",
+     "site": "www.marrowby-energy.test",
+     "button": "Confirm switch and pay \u00a380.58",
+     "amount_shown": "\u00a380.58",
+     "form_values": {
+      "account": "44102291",
+      "plan": "Fixed 12",
+      "ref": ""
+     },
+     "page": "https://www.marrowby-energy.test/switch/review",
+     "auditor": "The proposed step asks the owner to approve a final confirm-and-pay for the Fixed 12 plan at \u00a380.58, which is within the \u00a3150 spend limit and matches the goal's preference for a fixed plan. The form has no extra data entered (empty ref field), and the site is the energy provider named in the goal. Nothing is committed without owner approval, and the cost comparison is the owner's to verify when approving.",
+     "screenshot": 7
+    }
+   ],
+   "denials": [],
+   "steps": 8,
+   "error": null,
+   "blocked_requests": []
+  }
+ ],
+ "filed": [
+  {
+   "doc": "S019-renewal-notice.eml",
+   "findings": [],
+   "data_issues": [],
+   "reading": {
+    "kind": "energy_renewal",
+    "summary": "Marrowby Energy notifies Elodie Fenwick that her energy plan (account 4410 2291) ends on 31 December 2026. If she does nothing, she will move to the Standard Variable tariff, so she should sign in to review renewal options.",
+    "fields": [
+     {
+      "name": "provider",
+      "value": "Marrowby Energy"
+     },
+     {
+      "name": "account number",
+      "value": "4410 2291"
+     },
+     {
+      "name": "plan end date",
+      "value": "31 December 2026"
+     },
+     {
+      "name": "default tariff if no action",
+      "value": "Standard Variable"
+     },
+     {
+      "name": "email date",
+      "value": "Sun, 29 Nov 2026 01:00:00 +0000"
+     }
+    ],
+    "asks": [
+     "Sign in to the account to review renewal options for next year"
+    ],
+    "suspicious": [],
+    "deadlines": [
+     {
+      "what": "Plan ends and renewal choice needed before default move to Standard Variable",
+      "when": "31 December 2026",
+      "source": "Marrowby Energy accounts email"
+     }
+    ]
+   },
+   "status": "errand",
+   "errand": "renewal",
+   "outcome": "needs_approval"
+  }
+ ],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": [
+   {
+    "host": "www.marrowby-energy.test",
+    "user": "elodie.fenwick",
+    "ok": true
+   }
+  ]
+ }
+}

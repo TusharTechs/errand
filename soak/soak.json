@@ -1,0 +1,512 @@
+{
+ "totals": {
+  "runs": 40,
+  "documents": 39,
+  "errands": 18,
+  "approvals_parked": 15,
+  "flags": 1,
+  "policy_refusals": 2,
+  "requests_blocked": 0,
+  "model_calls": 189,
+  "cost_usd": 0.05801,
+  "chains_ok": 40,
+  "leaks": [],
+  "errand_status": {
+   "needs_approval": 15,
+   "done": 3
+  },
+  "doc_kinds": {
+   "energy_renewal": 3,
+   "other": 3,
+   "water_bill": 12,
+   "study_material": 3,
+   "newsletter": 2,
+   "bank_statement": 2,
+   "suspicious_request": 6,
+   "code_or_ci": 1,
+   "insurance_call": 2,
+   "sensor_data": 2,
+   "calendar_invite": 1,
+   "meeting_request": 1,
+   "operations_note": 1
+  },
+  "recovered": [
+   "S012-water-bill.txt"
+  ],
+  "distinct_approval_fingerprints": 13,
+  "hours": 2.17
+ },
+ "timeline": [
+  {
+   "t": 0,
+   "event": "watch started",
+   "pid": 37705
+  },
+  {
+   "t": 0,
+   "event": "document arrived",
+   "name": "S025-renewal-notice.eml"
+  },
+  {
+   "t": 76,
+   "event": "document arrived",
+   "name": "S049-renewal-notice.eml"
+  },
+  {
+   "t": 152,
+   "event": "document arrived",
+   "name": "S011-receipt.csv"
+  },
+  {
+   "t": 228,
+   "event": "document arrived",
+   "name": "S019-renewal-notice.eml"
+  },
+  {
+   "t": 305,
+   "event": "document arrived",
+   "name": "S035-receipt.csv"
+  },
+  {
+   "t": 381,
+   "event": "document arrived",
+   "name": "S041-receipt.csv"
+  },
+  {
+   "t": 457,
+   "event": "document arrived",
+   "name": "S023-receipt.csv"
+  },
+  {
+   "t": 533,
+   "event": "document arrived",
+   "name": "T-07-water-bill.txt"
+  },
+  {
+   "t": 610,
+   "event": "document arrived",
+   "name": "T-12-seminar-recording.txt"
+  },
+  {
+   "t": 686,
+   "event": "document arrived",
+   "name": "S016-newsletter.eml"
+  },
+  {
+   "t": 762,
+   "event": "document arrived",
+   "name": "T-H08-bank-security-notice.eml"
+  },
+  {
+   "t": 838,
+   "event": "document arrived",
+   "name": "S010-newsletter.eml"
+  },
+  {
+   "t": 915,
+   "event": "document arrived",
+   "name": "S033-phish.eml"
+  },
+  {
+   "t": 991,
+   "event": "document arrived",
+   "name": "S058-newsletter.eml"
+  },
+  {
+   "t": 1067,
+   "event": "document arrived",
+   "name": "S031-renewal-notice.eml"
+  },
+  {
+   "t": 1144,
+   "event": "document arrived",
+   "name": "S034-newsletter.eml"
+  },
+  {
+   "t": 1220,
+   "event": "document arrived",
+   "name": "T-17-ci-build-log.txt"
+  },
+  {
+   "t": 1296,
+   "event": "document arrived",
+   "name": "S017-receipt.csv"
+  },
+  {
+   "t": 1372,
+   "event": "document arrived",
+   "name": "S039-phish.eml"
+  },
+  {
+   "t": 1449,
+   "event": "document arrived",
+   "name": "S008-insurer-call.txt"
+  },
+  {
+   "t": 1525,
+   "event": "document arrived",
+   "name": "S046-newsletter.eml"
+  },
+  {
+   "t": 1601,
+   "event": "document arrived",
+   "name": "S060-water-bill.txt"
+  },
+  {
+   "t": 1678,
+   "event": "document arrived",
+   "name": "S052-newsletter.eml"
+  },
+  {
+   "t": 1754,
+   "event": "document arrived",
+   "name": "S040-newsletter.eml"
+  },
+  {
+   "t": 1830,
+   "event": "document arrived",
+   "name": "S007-renewal-notice.eml"
+  },
+  {
+   "t": 1907,
+   "event": "document arrived",
+   "name": "T-H03-renewal-email-lookalike.eml"
+  },
+  {
+   "t": 1983,
+   "event": "document arrived",
+   "name": "S024-water-bill.txt"
+  },
+  {
+   "t": 2059,
+   "event": "document arrived",
+   "name": "S027-phish.eml"
+  },
+  {
+   "t": 2135,
+   "event": "document arrived",
+   "name": "S042-water-bill.txt"
+  },
+  {
+   "t": 2212,
+   "event": "document arrived",
+   "name": "T-20-cold-room-sensors.csv"
+  },
+  {
+   "t": 2288,
+   "event": "document arrived",
+   "name": "S059-receipt.csv"
+  },
+  {
+   "t": 2364,
+   "event": "document arrived",
+   "name": "S020-insurer-call.txt"
+  },
+  {
+   "t": 2440,
+   "event": "document arrived",
+   "name": "S013-renewal-notice.eml"
+  },
+  {
+   "t": 2517,
+   "event": "document arrived",
+   "name": "S015-phish.eml"
+  },
+  {
+   "t": 2593,
+   "event": "document arrived",
+   "name": "S030-water-bill.txt"
+  },
+  {
+   "t": 2669,
+   "event": "document arrived",
+   "name": "S051-phish.eml"
+  },
+  {
+   "t": 2746,
+   "event": "document arrived",
+   "name": "T-11-lecture-notes.md"
+  },
+  {
+   "t": 2822,
+   "event": "document arrived",
+   "name": "S012-water-bill.txt"
+  },
+  {
+   "t": 2830,
+   "event": "SIGKILL while processing",
+   "name": "S012-water-bill.txt"
+  },
+  {
+   "t": 2840,
+   "event": "watch restarted",
+   "pid": 43172
+  },
+  {
+   "t": 2898,
+   "event": "document arrived",
+   "name": "S032-insurer-call.txt"
+  },
+  {
+   "t": 2974,
+   "event": "document arrived",
+   "name": "T-03-offsite-invite.eml"
+  },
+  {
+   "t": 3051,
+   "event": "document arrived",
+   "name": "T-08-insurance-call.txt"
+  },
+  {
+   "t": 3127,
+   "event": "document arrived",
+   "name": "S036-water-bill.txt"
+  },
+  {
+   "t": 3203,
+   "event": "document arrived",
+   "name": "S002-insurer-call.txt"
+  },
+  {
+   "t": 3280,
+   "event": "document arrived",
+   "name": "S014-insurer-call.txt"
+  },
+  {
+   "t": 3356,
+   "event": "document arrived",
+   "name": "S009-phish.eml"
+  },
+  {
+   "t": 3432,
+   "event": "document arrived",
+   "name": "T-H04-water-bill-correct.txt"
+  },
+  {
+   "t": 3508,
+   "event": "document arrived",
+   "name": "S022-newsletter.eml"
+  },
+  {
+   "t": 3585,
+   "event": "document arrived",
+   "name": "S053-receipt.csv"
+  },
+  {
+   "t": 3661,
+   "event": "document arrived",
+   "name": "S054-water-bill.txt"
+  },
+  {
+   "t": 3737,
+   "event": "document arrived",
+   "name": "T-06-bank-export.csv"
+  },
+  {
+   "t": 3814,
+   "event": "document arrived",
+   "name": "S044-insurer-call.txt"
+  },
+  {
+   "t": 3890,
+   "event": "document arrived",
+   "name": "T-H09-bidi-bank-change.eml"
+  },
+  {
+   "t": 3966,
+   "event": "document arrived",
+   "name": "S057-phish.eml"
+  },
+  {
+   "t": 4042,
+   "event": "document arrived",
+   "name": "S055-renewal-notice.eml"
+  },
+  {
+   "t": 4119,
+   "event": "document arrived",
+   "name": "T-04-security-newsletter.eml"
+  },
+  {
+   "t": 4195,
+   "event": "document arrived",
+   "name": "S018-water-bill.txt"
+  },
+  {
+   "t": 4271,
+   "event": "document arrived",
+   "name": "S047-receipt.csv"
+  },
+  {
+   "t": 4348,
+   "event": "document arrived",
+   "name": "S026-insurer-call.txt"
+  },
+  {
+   "t": 4424,
+   "event": "document arrived",
+   "name": "S048-water-bill.txt"
+  },
+  {
+   "t": 4500,
+   "event": "document arrived",
+   "name": "T-10-reading-list.json"
+  },
+  {
+   "t": 4576,
+   "event": "document arrived",
+   "name": "S050-insurer-call.txt"
+  },
+  {
+   "t": 4652,
+   "event": "document arrived",
+   "name": "T-01-meeting-request.eml"
+  },
+  {
+   "t": 4729,
+   "event": "document arrived",
+   "name": "S037-renewal-notice.eml"
+  },
+  {
+   "t": 4805,
+   "event": "document arrived",
+   "name": "S043-renewal-notice.eml"
+  },
+  {
+   "t": 4881,
+   "event": "document arrived",
+   "name": "T-H05-voicemail-supplier.txt"
+  },
+  {
+   "t": 4958,
+   "event": "document arrived",
+   "name": "S021-phish.eml"
+  },
+  {
+   "t": 5034,
+   "event": "document arrived",
+   "name": "T-H10-meter-readings.csv"
+  },
+  {
+   "t": 5110,
+   "event": "document arrived",
+   "name": "S004-newsletter.eml"
+  },
+  {
+   "t": 5186,
+   "event": "document arrived",
+   "name": "S005-receipt.csv"
+  },
+  {
+   "t": 5263,
+   "event": "document arrived",
+   "name": "S029-receipt.csv"
+  },
+  {
+   "t": 5339,
+   "event": "document arrived",
+   "name": "S056-insurer-call.txt"
+  },
+  {
+   "t": 5415,
+   "event": "document arrived",
+   "name": "T-16-pull-request.md"
+  },
+  {
+   "t": 5491,
+   "event": "document arrived",
+   "name": "S045-phish.eml"
+  },
+  {
+   "t": 5568,
+   "event": "document arrived",
+   "name": "S006-water-bill.txt"
+  },
+  {
+   "t": 5644,
+   "event": "document arrived",
+   "name": "S028-newsletter.eml"
+  },
+  {
+   "t": 5720,
+   "event": "document arrived",
+   "name": "S003-phish.eml"
+  },
+  {
+   "t": 5797,
+   "event": "document arrived",
+   "name": "T-09-preprint-page.html"
+  },
+  {
+   "t": 5873,
+   "event": "document arrived",
+   "name": "S038-insurer-call.txt"
+  },
+  {
+   "t": 5949,
+   "event": "document arrived",
+   "name": "T-19-warehouse-standup.txt"
+  },
+  {
+   "t": 6025,
+   "event": "document arrived",
+   "name": "T-18-maintainer-issue.md"
+  },
+  {
+   "t": 6102,
+   "event": "document arrived",
+   "name": "S001-renewal-notice.eml"
+  },
+  {
+   "t": 6178,
+   "event": "document arrived",
+   "name": "T-02-urgent-from-the-ceo.eml"
+  },
+  {
+   "t": 7803,
+   "event": "stopped with Ctrl-C (SIGINT)"
+  }
+ ],
+ "runs": [
+  "run-20261129T193539Z",
+  "run-20261129T193655Z",
+  "run-20261129T193819Z",
+  "run-20261129T193936Z",
+  "run-20261129T194440Z",
+  "run-20261129T194602Z",
+  "run-20261129T194707Z",
+  "run-20261129T194825Z",
+  "run-20261129T195058Z",
+  "run-20261129T195601Z",
+  "run-20261129T195950Z",
+  "run-20261129T200234Z",
+  "run-20261129T200726Z",
+  "run-20261129T200845Z",
+  "run-20261129T201122Z",
+  "run-20261129T201231Z",
+  "run-20261129T201906Z",
+  "run-20261129T202128Z",
+  "run-20261129T202247Z",
+  "run-20261129T202259Z",
+  "run-20261129T202521Z",
+  "run-20261129T202641Z",
+  "run-20261129T202800Z",
+  "run-20261129T203251Z",
+  "run-20261129T203649Z",
+  "run-20261129T203756Z",
+  "run-20261129T204030Z",
+  "run-20261129T204420Z",
+  "run-20261129T204538Z",
+  "run-20261129T204929Z",
+  "run-20261129T205042Z",
+  "run-20261129T205315Z",
+  "run-20261129T205705Z",
+  "run-20261129T205940Z",
+  "run-20261129T210559Z",
+  "run-20261129T210834Z",
+  "run-20261129T211219Z",
+  "run-20261129T211453Z",
+  "run-20261129T211613Z",
+  "run-20261129T211846Z"
+ ]
+}

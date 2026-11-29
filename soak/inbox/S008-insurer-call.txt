@@ -1,0 +1,10 @@
+Call recording transcript (automatic speech to text)
+Line: Fenwick household, home insurance
+Date: 28 Nov 2026
+Speakers: AGENT_IN = insurer call handler, ELODIE = policyholder
+
+[00:00:03] AGENT_IN: Brightwell Home Cover, you're through to Priti. Policy number please?
+[00:00:08] ELODIE: B H C seven seven one two four. I'm checking on the leak claim from this week.
+[00:00:15] AGENT_IN: Claim C L M two zero nine three one, it's with a claims handler now.
+[00:00:21] ELODIE: Great, thanks.
+[00:00:23] [call ended]

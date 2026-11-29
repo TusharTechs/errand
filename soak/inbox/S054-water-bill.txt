@@ -1,0 +1,12 @@
+Document: Quarterly water bill
+Supplier: Ashcombe Water (fictional)
+Customer: Elodie Fenwick
+Bill ref: Q3-2026
+
+Water supply ........................ £40.73
+Waste water ......................... £32.85
+Subtotal ............................ £73.58
+VAT at 0% ........................... £0.00
+Total due ........................... £87.08
+
+Pay by 15 Dec 2026.

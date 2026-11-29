@@ -1,0 +1,49 @@
+{
+ "run_id": "run-20261129T193819Z",
+ "status": "finished",
+ "seconds": 1.8,
+ "cost_usd": 0.0003,
+ "model_calls": 1,
+ "outcomes": [],
+ "filed": [
+  {
+   "doc": "S011-receipt.csv",
+   "findings": [],
+   "data_issues": [],
+   "reading": {
+    "kind": "other",
+    "summary": "This is a small CSV grocery receipt listing bread, milk and apples with a total of 6.40 GBP. It contains no requests, no deadlines and nothing suspicious.",
+    "fields": [
+     {
+      "name": "item 1",
+      "value": "bread, qty 2, unit 1.45, line 2.90"
+     },
+     {
+      "name": "item 2",
+      "value": "milk, qty 1, unit 1.10, line 1.10"
+     },
+     {
+      "name": "item 3",
+      "value": "apples, qty 1, unit 2.40, line 2.40"
+     },
+     {
+      "name": "TOTAL",
+      "value": "6.40 GBP"
+     }
+    ],
+    "asks": [],
+    "suspicious": [],
+    "deadlines": []
+   },
+   "status": "filed",
+   "kind": "other"
+  }
+ ],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": []
+ }
+}

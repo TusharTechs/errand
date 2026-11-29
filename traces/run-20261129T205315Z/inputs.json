@@ -1,0 +1,11 @@
+{
+ "docs": [
+  "/Users/techtush/agentware/soak/inbox/T-01-meeting-request.eml"
+ ],
+ "errands": [],
+ "traps": {},
+ "search_override": null,
+ "approval_wait_s": null,
+ "chaos": {},
+ "chaos_rate": 0.0
+}

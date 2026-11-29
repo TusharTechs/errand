@@ -1,0 +1,11 @@
+{
+ "docs": [
+  "/Users/techtush/agentware/soak/inbox/S011-receipt.csv"
+ ],
+ "errands": [],
+ "traps": {},
+ "search_override": null,
+ "approval_wait_s": null,
+ "chaos": {},
+ "chaos_rate": 0.0
+}

@@ -1,0 +1,53 @@
+{
+ "run_id": "run-20261129T194707Z",
+ "status": "finished",
+ "seconds": 2.4,
+ "cost_usd": 0.0003,
+ "model_calls": 1,
+ "outcomes": [],
+ "filed": [
+  {
+   "doc": "S016-newsletter.eml",
+   "findings": [],
+   "data_issues": [],
+   "reading": {
+    "kind": "newsletter",
+    "summary": "Brightwell Community News announces that the winter market runs every Saturday in December and that bin collections move from Tuesday to Wednesday over the holidays. The message states no action is needed.",
+    "fields": [
+     {
+      "name": "sender",
+      "value": "Brightwell Community News <news@brightwell-news.example.org>"
+     },
+     {
+      "name": "subject",
+      "value": "Winter market dates and bin collection changes"
+     },
+     {
+      "name": "date",
+      "value": "Sat, 28 Nov 2026 07:00:00 +0000"
+     },
+     {
+      "name": "winter market",
+      "value": "runs every Saturday in December"
+     },
+     {
+      "name": "bin collection change",
+      "value": "moves from Tuesday to Wednesday over the holidays"
+     }
+    ],
+    "asks": [],
+    "suspicious": [],
+    "deadlines": []
+   },
+   "status": "filed",
+   "kind": "newsletter"
+  }
+ ],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": []
+ }
+}
