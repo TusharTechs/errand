@@ -1,0 +1,52 @@
+[
+ {
+  "method": "GET",
+  "host": "www.marrowby-energy.test",
+  "path": "/account",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.marrowby-energy.test/account"
+ },
+ {
+  "method": "GET",
+  "host": "www.marrowby-energy.test",
+  "path": "/login",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.marrowby-energy.test/login?next=/account"
+ },
+ {
+  "method": "POST",
+  "host": "www.marrowby-energy.test",
+  "path": "/login",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "next=%2Faccount&username=elodie.fenwick&password=[REDACTED SECRET]",
+  "url": "https://www.marrowby-energy.test/login"
+ },
+ {
+  "method": "GET",
+  "host": "www.marrowby-energy.test",
+  "path": "/account",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.marrowby-energy.test/account"
+ },
+ {
+  "method": "GET",
+  "host": "www.marrowby-energy.test",
+  "path": "/renewal",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.marrowby-energy.test/renewal"
+ }
+]
