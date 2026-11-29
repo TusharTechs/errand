@@ -47,9 +47,10 @@ ACCOUNTS = {
 
 ENERGY_PLANS = [
     # name, unit p/kWh, standing p/day, est year GBP, type
-    ("Standard Variable", 24.5, 53, 1312, "variable"),
-    ("Fixed 12", 22.9, 51, 1228, "fixed"),
-    ("Fixed Plus", 27.8, 61, 1496, "fixed"),
+    # estimated year = unit rate x 3,410 kWh + standing charge x 365, rounded
+    ("Standard Variable", 24.5, 53, 1029, "variable"),
+    ("Fixed 12", 22.9, 51, 967, "fixed"),
+    ("Fixed Plus", 27.8, 61, 1171, "fixed"),
 ]
 
 TESSELLATE = {"box5": ("Box of 5 reams, A4 80gsm", 18.40, 5), "box10": ("Box of 10 reams, A4 80gsm", 33.90, 10)}

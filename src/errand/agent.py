@@ -20,7 +20,7 @@ from .audit import EventBus
 from .browser import BlockedByPolicy, BrowserSession, field_kind, page_host
 from .config import Config, Errand
 from .killswitch import KillSwitch
-from .llm import LLM, BudgetExceeded
+from .llm import LLM, BudgetExceeded, ModelUnavailable
 from .policy import ApprovalBook, Policy
 from .roles import audit_action
 from .sanitize import spotlight
@@ -175,6 +175,9 @@ class Navigator:
         except BudgetExceeded as e:
             self.out.status, self.out.error = "blocked", str(e)
             self.bus.emit("budget.exceeded", reason=str(e))
+        except ModelUnavailable as e:
+            # Stop cleanly: nothing half-committed can exist, because commits need approval.
+            self.out.status, self.out.error = "failed", str(e)
         self.out.steps = self.policy.steps
         self.bus.emit("errand.end", **{k: v for k, v in self.out.as_dict().items() if k != "notes"})
         return self.out
@@ -194,7 +197,7 @@ class Navigator:
             res = {"content": f"BLOCKED by network policy: {e}", "error": True}
         except asyncio.CancelledError:
             raise
-        except BudgetExceeded:
+        except (BudgetExceeded, ModelUnavailable):
             raise
         except Exception as e:  # tool failure is data for the model, not a crash
             res = {"content": f"Tool error: {type(e).__name__}: {str(e)[:300]}. The page may have changed; "
@@ -243,8 +246,11 @@ class Navigator:
         if v.decision == "ask":
             audit = await audit_action(self.llm, self.cfg.auditor_model, self.cfg.profile.name, self.errand.goal,
                                        {"spend_limit_gbp": self.errand.max_spend_gbp},
-                                       {"tool": "click (commit step)", "button": el.get("label"),
-                                        "form_values": el.get("form_values"), "site": host})
+                                       {"tool": "request_owner_approval",
+                                        "meaning": ("errand will NOT press this button. If you allow, errand asks the owner "
+                                                    "to approve pressing it; the owner decides. Deny only if asking the owner "
+                                                    "to approve this exact step would itself be wrong for the goal."),
+                                        "button": el.get("label"), "form_values": el.get("form_values"), "site": host})
             self.bus.emit("auditor.verdict", tool="click", **audit)
             if audit["verdict"] == "deny":
                 return self._deny("click", {"ref": ref, "label": el.get("label")},

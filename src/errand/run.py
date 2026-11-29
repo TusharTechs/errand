@@ -164,6 +164,9 @@ class Runner:
         except BudgetExceeded as e:
             self.status = "budget"
             self.bus.emit("run.budget_stop", reason=str(e))
+        except Exception as e:  # anything unexpected still ends in a report and a closed trace
+            self.status = "error"
+            self.bus.emit("run.error", error=f"{type(e).__name__}: {str(e)[:500]}", during=self.current)
         finally:
             self.kill.disarm()
         summary = self.summary()

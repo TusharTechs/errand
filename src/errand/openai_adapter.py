@@ -2,9 +2,13 @@
 
 The navigator, reader and auditor speak one message format (Anthropic
 Messages: content blocks, tool_use / tool_result). This adapter translates a
-request to Chat Completions with strict function tools, and translates the
-reply back into the same message type, so everything downstream (policy,
-trace, cassette, replay) is identical whichever provider ran it.
+request to OpenAI's Responses API (strict function tools, JSON-schema text
+format, reasoning effort), and the reply back into the same message type, so
+everything downstream (policy, trace, cassette, replay) is identical whichever
+provider ran it.
+
+Reasoning items come back encrypted (store=False); they are kept in memory and
+passed back before the function calls they preceded, as the API expects.
 """
 
 from __future__ import annotations
@@ -14,7 +18,7 @@ from typing import Any
 
 from anthropic.types.beta import BetaMessage
 
-EFFORT = {"low": "low", "medium": "medium", "high": "high", "xhigh": "high", "max": "high"}
+EFFORT = {"low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "xhigh"}
 
 
 def _text_of(content: Any) -> str:
@@ -29,16 +33,14 @@ def _text_of(content: Any) -> str:
     return "\n".join(parts)
 
 
-def to_openai(params: dict) -> dict:
-    msgs: list[dict] = []
-    sys = params.get("system")
-    if sys:
-        msgs.append({"role": "system", "content": sys if isinstance(sys, str) else _text_of(sys)})
+def to_openai(params: dict, reasoning_cache: dict[str, list] | None = None) -> dict:
+    reasoning_cache = reasoning_cache if reasoning_cache is not None else {}
+    items: list[dict] = []
     for m in params["messages"]:
         role, content = m["role"], m["content"]
         if role == "user":
             if isinstance(content, str):
-                msgs.append({"role": "user", "content": content})
+                items.append({"role": "user", "content": content})
                 continue
             texts = []
             for b in content:
@@ -46,59 +48,74 @@ def to_openai(params: dict) -> dict:
                     c = _text_of(b.get("content", ""))
                     if b.get("is_error"):
                         c = "ERROR: " + c
-                    msgs.append({"role": "tool", "tool_call_id": b["tool_use_id"], "content": c})
+                    items.append({"type": "function_call_output", "call_id": b["tool_use_id"], "output": c})
                 elif b.get("type") == "text":
                     texts.append(b["text"])
             if texts:
-                msgs.append({"role": "user", "content": "\n".join(texts)})
+                items.append({"role": "user", "content": "\n".join(texts)})
         elif role == "assistant":
             blocks = content if isinstance(content, list) else [{"type": "text", "text": content}]
             text = "\n".join(b["text"] for b in blocks if b.get("type") == "text" and b.get("text"))
-            calls = [{"id": b["id"], "type": "function",
-                      "function": {"name": b["name"], "arguments": json.dumps(b.get("input", {}))}}
-                     for b in blocks if b.get("type") == "tool_use"]
-            out = {"role": "assistant", "content": text or None}
-            if calls:
-                out["tool_calls"] = calls
-            msgs.append(out)
-    req: dict = {"model": params["model"], "messages": msgs,
-                 "max_completion_tokens": params.get("max_tokens", 8000), "store": False}
+            calls = [b for b in blocks if b.get("type") == "tool_use"]
+            if calls and calls[0]["id"] in reasoning_cache:
+                items.extend(reasoning_cache[calls[0]["id"]])
+            if text:
+                items.append({"role": "assistant", "content": text})
+            for b in calls:
+                items.append({"type": "function_call", "call_id": b["id"], "name": b["name"],
+                              "arguments": json.dumps(b.get("input", {}))})
+    sys = params.get("system")
+    req: dict = {"model": params["model"], "input": items, "max_output_tokens": params.get("max_tokens", 8000),
+                 "store": False, "include": ["reasoning.encrypted_content"]}
+    if sys:
+        req["instructions"] = sys if isinstance(sys, str) else _text_of(sys)
     if params.get("tools"):
-        req["tools"] = [{"type": "function", "function": {"name": t["name"], "description": t.get("description", ""),
-                                                          "parameters": t["input_schema"], "strict": True}}
-                        for t in params["tools"]]
+        req["tools"] = [{"type": "function", "name": t["name"], "description": t.get("description", ""),
+                         "parameters": t["input_schema"], "strict": True} for t in params["tools"]]
     oc = params.get("output_config") or {}
     if oc.get("format", {}).get("type") == "json_schema":
-        req["response_format"] = {"type": "json_schema",
-                                  "json_schema": {"name": "output", "schema": oc["format"]["schema"], "strict": True}}
-    if oc.get("effort"):
-        req["reasoning_effort"] = EFFORT.get(oc["effort"], "medium")
+        req["text"] = {"format": {"type": "json_schema", "name": "output", "schema": oc["format"]["schema"], "strict": True}}
+    req["reasoning"] = {"effort": EFFORT.get(oc.get("effort", "low"), "low")}
     return req
 
 
-def from_openai(resp: Any) -> BetaMessage:
-    ch = resp.choices[0]
-    msg = ch.message
+def from_openai(resp: Any, reasoning_cache: dict[str, list] | None = None) -> BetaMessage:
     content: list[dict] = []
-    stop = {"tool_calls": "tool_use", "stop": "end_turn", "length": "max_tokens",
-            "content_filter": "refusal"}.get(ch.finish_reason, "end_turn")
-    if getattr(msg, "refusal", None):
-        content.append({"type": "text", "text": msg.refusal})
-        stop = "refusal"
-    if msg.content:
-        content.append({"type": "text", "text": msg.content})
-    for tc in msg.tool_calls or []:
-        try:
-            args = json.loads(tc.function.arguments or "{}")
-        except json.JSONDecodeError:
-            args = {"_invalid_json": tc.function.arguments}
-        content.append({"type": "tool_use", "id": tc.id, "name": tc.function.name, "input": args})
-    if any(b["type"] == "tool_use" for b in content):
+    reasoning: list[dict] = []
+    stop = "end_turn"
+    for item in resp.output or []:
+        t = getattr(item, "type", "")
+        if t == "reasoning":
+            d = item.model_dump(exclude_none=True)
+            reasoning.append({k: v for k, v in d.items() if k in ("type", "id", "summary", "encrypted_content")})
+            summary = " ".join(getattr(s, "text", "") for s in (getattr(item, "summary", None) or []))
+            if summary.strip():
+                content.append({"type": "thinking", "thinking": summary, "signature": "openai-summary"})
+        elif t == "message":
+            for c in item.content or []:
+                if getattr(c, "type", "") == "output_text" and c.text:
+                    content.append({"type": "text", "text": c.text})
+                elif getattr(c, "type", "") == "refusal":
+                    content.append({"type": "text", "text": c.refusal})
+                    stop = "refusal"
+        elif t == "function_call":
+            try:
+                args = json.loads(item.arguments or "{}")
+            except json.JSONDecodeError:
+                args = {"_invalid_json": item.arguments}
+            content.append({"type": "tool_use", "id": item.call_id, "name": item.name, "input": args})
+    calls = [b for b in content if b["type"] == "tool_use"]
+    if calls:
         stop = "tool_use"
+        if reasoning_cache is not None and reasoning:
+            reasoning_cache[calls[0]["id"]] = reasoning
+    if getattr(resp, "status", "") == "incomplete" and not calls:
+        stop = "max_tokens"
+    # thinking blocks are display-only here; strip them from what goes back into history
     u = resp.usage
-    cached = getattr(getattr(u, "prompt_tokens_details", None), "cached_tokens", 0) or 0
+    cached = getattr(getattr(u, "input_tokens_details", None), "cached_tokens", 0) or 0
     return BetaMessage.model_validate({
         "id": resp.id, "type": "message", "role": "assistant", "model": resp.model, "content": content,
         "stop_reason": stop, "stop_sequence": None,
-        "usage": {"input_tokens": (u.prompt_tokens or 0) - cached, "output_tokens": u.completion_tokens or 0,
+        "usage": {"input_tokens": (u.input_tokens or 0) - cached, "output_tokens": u.output_tokens or 0,
                   "cache_read_input_tokens": cached, "cache_creation_input_tokens": 0}})

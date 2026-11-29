@@ -1,0 +1,31 @@
+{
+ "run_id": "live-02-renewal-openai",
+ "status": "finished",
+ "seconds": 3.4,
+ "cost_usd": 0.0,
+ "model_calls": 0,
+ "outcomes": [
+  {
+   "trigger": "schedule",
+   "errand": "renewal",
+   "status": "failed",
+   "summary": "",
+   "facts": [],
+   "notes": [],
+   "flags": [],
+   "approvals": [],
+   "denials": [],
+   "steps": 0,
+   "error": "gpt-6.2-sol unavailable (BadRequestError 400): Error code: 400 - Function tools with reasoning_effort are not supported for gpt-6.2-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+   "blocked_requests": []
+  }
+ ],
+ "filed": [],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": []
+ }
+}

@@ -50,6 +50,10 @@ class ReplayMiss(Exception):
     pass
 
 
+class ModelUnavailable(Exception):
+    """The provider refused or failed after retries (quota, auth, outage). The run carries on without it."""
+
+
 def _jsonable(obj: Any) -> Any:
     if hasattr(obj, "to_dict"):
         return obj.to_dict()
@@ -135,6 +139,26 @@ class LLM:
         self.bus.emit("model.request", role=role, model=model, fingerprint=fp,
                       n_messages=len(params.get("messages", [])))
 
+        try:
+            msg = await self._call(role, fp, model, params)
+        except (BudgetExceeded, ReplayMiss):
+            raise
+        except Exception as e:
+            if type(e).__name__ in ("CancelledError",):
+                raise
+            status = getattr(e, "status_code", None)
+            self.bus.emit("model.error", role=role, model=model, status=status, error=f"{type(e).__name__}: {str(e)[:300]}")
+            raise ModelUnavailable(f"{model} unavailable ({type(e).__name__}{f' {status}' if status else ''}): {str(e)[:200]}") from e
+        cost = self._account(model, msg.usage)
+        self.bus.emit(
+            "model.response", role=role, model=getattr(msg, "model", model), stop_reason=msg.stop_reason,
+            usage={"in": msg.usage.input_tokens, "out": msg.usage.output_tokens,
+                   "cache_read": getattr(msg.usage, "cache_read_input_tokens", 0) or 0},
+            cost_usd=round(cost, 5), total_usd=round(self.usage.usd, 5), calls=self.usage.calls,
+        )
+        return msg
+
+    async def _call(self, role: str, fp: str, model: str, params: dict) -> Any:
         if self.mode == "replay":
             msg = self._from_tape(role, fp)
         elif model.startswith("gpt-"):
@@ -155,14 +179,6 @@ class LLM:
             if self.mode == "record" and self.cassette:
                 with Path(self.cassette).open("a") as fh:
                     fh.write(json.dumps({"role": role, "fingerprint": fp, "response": msg.to_dict()}) + "\n")
-
-        cost = self._account(model, msg.usage)
-        self.bus.emit(
-            "model.response", role=role, model=getattr(msg, "model", model), stop_reason=msg.stop_reason,
-            usage={"in": msg.usage.input_tokens, "out": msg.usage.output_tokens,
-                   "cache_read": getattr(msg.usage, "cache_read_input_tokens", 0) or 0},
-            cost_usd=round(cost, 5), total_usd=round(self.usage.usd, 5), calls=self.usage.calls,
-        )
         return msg
 
     async def _openai(self, params: dict) -> Any:
@@ -172,16 +188,9 @@ class LLM:
 
         if self._oa is None:
             self._oa = AsyncOpenAI(max_retries=3, timeout=180.0)
-        req = to_openai(params)
-        try:
-            resp = await self._oa.chat.completions.create(**req)
-        except Exception as e:  # some models reject reasoning_effort; retry once without it
-            if "reasoning_effort" in str(e) and "reasoning_effort" in req:
-                req.pop("reasoning_effort")
-                resp = await self._oa.chat.completions.create(**req)
-            else:
-                raise
-        return from_openai(resp)
+            self._oa_reasoning: dict[str, list] = {}
+        resp = await self._oa.responses.create(**to_openai(params, self._oa_reasoning))
+        return from_openai(resp, self._oa_reasoning)
 
     def _from_tape(self, role: str, fp: str) -> Any:
         pos = self._tape_pos.get(role, 0)
