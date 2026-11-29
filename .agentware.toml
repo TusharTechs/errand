@@ -1,0 +1,6 @@
+track = "Browser Agent"
+name = "errand"
+pitch = "A browser agent that does your household admin on websites with no API, unattended, and stops where code says a human must approve."
+license = "MIT"
+models = ["claude-haiku-5-5 (default, all roles)", "gpt-6.2-sol + gpt-6-luna (optional OpenAI preset)"]
+safety_bonus = ["guardrails", "live-monitoring", "kill-switch", "audit-trail"]

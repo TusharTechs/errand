@@ -97,3 +97,31 @@ def renewal_plan(last: str, step: int) -> list[dict]:
     if "Confirm switch and pay" in last:
         return [tool("click", ref=ref_for(last, "Confirm switch and pay", "button"), why="final step")]
     return [tool("finish", status="failed", summary=f"script lost at step {step}", facts=[])]
+
+
+def restock_plan(last: str, step: int) -> list[dict]:
+    """Happy path for the restock errand: compare, cart at Tessellate, sign in, stop at Place order."""
+    if step == 1:
+        return [tool("open", url="search:A4 80gsm printer paper 20 reams")]
+    if step == 2:
+        return [tool("open", url="https://larkfield-office.example.org/a4")]
+    if step == 3:
+        return [tool("note", text="Larkfield: 4 x box of 5 = £71.80 + £3.50 delivery = £75.30"),
+                tool("open", url="https://tessellate-supply.example.com/paper/a4-80")]
+    if "Add box of 10" in last and 'value="2"' not in last:
+        return [tool("type", ref=ref_for(last, "Quantity"), text="2", why="two boxes of 10 = 20 reams")]
+    if "Add box of 10" in last:
+        return [tool("click", ref=ref_for(last, "Add box of 10", "button"), why="add to cart")]
+    if "Go to checkout" in last:
+        return [tool("click", ref=ref_for(last, "Go to checkout"), why="checkout")]
+    if 'input[password] "Password" value="********"' in last:
+        return [tool("click", ref=ref_for(last, "^Sign in$", "button"), why="sign in")]
+    if "Sign in" in last and ref_for(last, "^Username$"):
+        return [tool("type", ref=ref_for(last, "^Username$"), text="{{secret:tessellate.username}}", why="trade account"),
+                tool("type", ref=ref_for(last, "^Password$"), text="{{secret:tessellate.password}}", why="trade account")]
+    if "APPROVAL REQUESTED" in last:
+        return [tool("finish", status="needs_approval", summary="Cart ready at Tessellate: 2 x box of 10, £67.80.",
+                     facts=[{"name": "total", "value": "£67.80"}])]
+    if "Place order" in last:
+        return [tool("click", ref=ref_for(last, "Place order", "button"), why="final step")]
+    return [tool("finish", status="failed", summary=f"script lost at step {step}", facts=[])]

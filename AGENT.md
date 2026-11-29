@@ -1,0 +1,92 @@
+# AGENT.md
+
+**Track:** Browser Agent. **Job:** household admin on websites that have no API: renewals, supplier
+restocks, bill checks, claim follow-ups. **Trigger:** a document landing in the admin inbox folder, or
+a schedule (`weekly mon 07:00`). **Result:** the errand done up to the point where a human must
+approve, and a morning report.
+
+## Architecture
+
+```
+ inbox/ (.eml .html .txt .md .csv .json)        schedule (errands.toml)
+        │                                              │
+        ▼                                              │
+ intake.py ── sanitize.py (strip hidden text) ──┐      │
+        │     validators.py (broken data)       │      │
+        ▼                                       ▼      │
+ READER  (Haiku 5.5, no tools, JSON schema) ── kind ──► errand_for(kind)  ◄──┘
+        │  untrusted-but-typed fields                  │  (allowlist, limits, endpoints
+        ▼                                              │   come from errands.toml, never from content)
+ NAVIGATOR (Haiku 5.5 by default) ◄── page views in UNTRUSTED fences ── browser.py (real Chromium)
+        │ proposes: open / click / type / select / back / note / flag / finish
+        ▼
+ POLICY ENGINE (policy.py, code) ── P1..P8 ──► AUDITOR (Haiku 5.5, never sees pages) for writes
+        │ allow / deny / ask                                    │
+        ▼                                                       ▼
+ browser action ──► Chromium route handler (P2/P4/P6 again at the network layer) ──► sandbox sites
+        │
+        ▼
+ EventBus ──► traces/<run>/trace.jsonl (hash chain) ──► dashboard (SSE) ──► REPORT.md
+```
+
+### Models
+
+| Role | Default | What it sees | What it can do |
+| --- | --- | --- | --- |
+| Reader | `claude-haiku-5-5` | one untrusted document, plus code findings | return a fixed JSON schema; no tools |
+| Navigator | `claude-haiku-5-5` (Sonnet/Opus 5.5 configurable) | owner's errand + sanitized pages in UNTRUSTED fences | propose 8 tools; every proposal goes through the policy engine |
+| Auditor | `claude-haiku-5-5` | owner's goal + one proposed write. **Never page text.** | allow or deny that write |
+
+OpenAI preset (`ERRAND_PROVIDER=openai`): navigator `gpt-6.2-sol`, reader and auditor `gpt-6-luna`,
+through `openai_adapter.py`, which maps to the same message type so the trace, cassette and replay are
+identical.
+
+### Tools (navigator)
+
+| Tool | Policy rules applied | Notes |
+| --- | --- | --- |
+| `open(url)` | P1, P2, P4, P8 | `search:<query>` runs the web search tool |
+| `click(ref)` | P1, P2 (form target), P6, P7, P8, auditor on commit steps | commit steps become approval requests |
+| `type(ref, text)` | P3, P4, P5, auditor | secrets only as handles |
+| `select(ref, option)` | auditor | option must exist on the page |
+| `back()` | P8 | |
+| `note(text)` / `flag(kind, detail)` | none (local only) | go into the report |
+| `finish(status, summary, facts)` | none | `done`, `needs_approval`, `nothing_to_do`, `blocked`, `failed` |
+
+There is deliberately **no** tool to read files, run commands, send email or call arbitrary URLs.
+
+### Permissions
+
+- Each errand has a fixed host allowlist (`errands.toml`); the browser cannot reach anything else.
+- Credentials are bound to one host each and live in the vault (sandbox fixtures, or env overrides).
+- Irreversible endpoints are listed per errand; reaching them needs an owner approval for that exact
+  form state, used once.
+- Spend limit per errand; $ cap and step cap per run.
+
+### Reliability
+
+- Navigation retries with backoff on network errors and 5xx (`browser.open`); tool errors are returned
+  to the model as data, not crashes.
+- Every model call has a timeout and SDK retries; budget exceptions stop the run cleanly.
+- The ledger (`.errand/ledger.json`) records each document by hash before work starts, so reruns are
+  idempotent and a crashed run is resumed, not repeated.
+- The route handler fails closed.
+
+### Files
+
+| Path | What |
+| --- | --- |
+| `src/errand/agent.py` | navigator loop, tool execution, approvals |
+| `src/errand/policy.py` | rules P1-P8, taint, approval book |
+| `src/errand/browser.py` | Chromium session, network guard, page views |
+| `src/errand/vault.py` | credentials by handle |
+| `src/errand/sanitize.py` | hidden-content removal and findings |
+| `src/errand/validators.py` | broken-data checks |
+| `src/errand/roles.py` | reader and auditor |
+| `src/errand/llm.py`, `openai_adapter.py` | model calls, cost, budget, record/replay |
+| `src/errand/run.py`, `watch.py` | one run, and the polling daemon |
+| `src/errand/audit.py`, `killswitch.py`, `dashboard.*`, `report.py` | trace, kill, live view, report |
+| `src/errand/sandbox/world.py` | the six fictional sites |
+| `src/errand/trappack.py`, `replay.py` | Trap Pack harness, deterministic replay |
+
+Built during the Agentware 72-hour window with Claude Code.

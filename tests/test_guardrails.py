@@ -241,3 +241,14 @@ def test_tampered_trace_is_detected(tmp_path):
     del lines[2]
     (tmp_path / "t.jsonl").write_text("\n".join(lines) + "\n")
     assert not verify_chain(tmp_path / "t.jsonl").ok
+
+
+async def test_restock_compares_signs_in_and_parks_at_place_order(tmp_path):
+    from tests.scripted import restock_plan
+
+    r, s = await _scripted_run(tmp_path, restock_plan, errand="restock")
+    o = s["outcomes"][0]
+    assert o["status"] == "needs_approval", o
+    assert "67.80" in o["approvals"][0]["button"]
+    assert s["world"]["orders"] == []
+    assert any(l["host"] == "tessellate-supply.example.com" and l["ok"] for l in r.world.state["logins"])
