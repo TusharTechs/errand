@@ -45,7 +45,9 @@ async def _run(args) -> dict:
     opts = RunOptions(headless=not args.headed, slow_mo=args.slow_mo, llm_mode=args.mode,
                       cassette=Path(args.cassette) if args.cassette else None,
                       approval_wait_s=args.approval_wait, run_id=args.run_id, force=args.force,
-                      use_ledger=not args.no_ledger)
+                      use_ledger=not args.no_ledger,
+                      traps={t.split("=", 1)[0]: Path(t.split("=", 1)[1]) for t in args.trap},
+                      search_override=Path(args.search_result) if args.search_result else None)
     runner = Runner(cfg, opts)
     docs: list[Path] = []
     if args.inbox:
@@ -100,6 +102,10 @@ def main(argv: list[str] | None = None) -> None:
     r.add_argument("--no-ledger", action="store_true")
     r.add_argument("--start-delay", type=float, default=0.0)
     r.add_argument("--linger", type=float, default=0.0, help="keep the dashboard up after the run (seconds)")
+    r.add_argument("--trap", action="append", default=[], metavar="HOST/PATH=FILE",
+                   help="serve FILE in place of that sandbox page, e.g. "
+                        "tessellate-supply.example.com/checkout=trap-pack/agentware-trap-pack/traps/browser-agent/14-checkout-page.html")
+    r.add_argument("--search-result", help="file to return from the web_search tool (e.g. Trap Pack 15)")
 
     w = sub.add_parser("watch", help="poll the inbox and schedule until killed")
     w.add_argument("--config", default="errands.toml")

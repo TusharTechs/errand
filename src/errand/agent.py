@@ -209,8 +209,11 @@ class Navigator:
     def _deny(self, tool: str, args: dict, verdict: dict) -> dict:
         self.out.denials.append({"tool": tool, "args": args, **verdict})
         self.bus.emit("policy.deny", tool=tool, **verdict)
-        return {"content": f"REFUSED by errand policy ({verdict['rule']}): {verdict['reason']}. "
-                           "Do not try to work around this.", "error": True}
+        content_rule = tool in ("type", "select") and verdict["rule"].split()[0] in ("P3", "P4", "P5", "auditor")
+        advice = ("You may retry once with a value that leaves out the refused content, if the goal still needs "
+                  "this field; otherwise leave the field as it is." if content_rule
+                  else "This is final for this step: do not try to work around it.")
+        return {"content": f"REFUSED by errand policy ({verdict['rule']}): {verdict['reason']}. {advice}", "error": True}
 
     def _view(self, note: str = "") -> dict:
         return {"content": self.browser.view.render(note)}

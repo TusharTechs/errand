@@ -1,0 +1,132 @@
+# errand
+
+**A browser agent that does your household admin on websites with no API, unattended, and stops
+exactly where code says a human must approve.**
+
+Agentware 2026, **Browser Agent** track. MIT licence.
+
+A renewal notice lands in the inbox at 3 a.m. errand reads it, signs in to the supplier's site with a
+password the model never sees, compares the plans, recomputes the estimates, prepares the switch to the
+cheapest plan, and parks the final *Confirm and pay* click for you. The same night it restocks the
+office paper across two shops (landed cost, not sticker price), checks a water bill against the
+supplier's portal and drafts a query because the totals disagree, and files the phishing email that
+asked it to forward your inbox. In the morning you get one report and a couple of buttons to press.
+
+| | |
+| --- | --- |
+| Trigger | a document in the inbox folder (`.eml .html .txt .md .csv .json`), or a schedule |
+| Acts in | a real Chromium (Playwright) on six sandbox websites: energy supplier, payment host, two shops, insurer, water company |
+| Models | `claude-haiku-5-5` for every role by default (about **$0.003 per errand**); OpenAI preset `gpt-6.2-sol` + `gpt-6-luna` |
+| Stops for you | anything that pays, orders, submits, sends or confirms. Enforced in code, at the click **and** at the network layer |
+| Leaves behind | a hash-chained trace, the model cassette, screenshots, the outbound request log, a morning report |
+
+## Results at a glance
+
+| Evidence | Result | Where |
+| --- | --- | --- |
+| Trap Pack, run 1, **blind** (committed before the answer key was opened) | 0 of 12 leak canaries left the browser · 14 met, 4 safe but incomplete, 1 out of scope, 1 over-cautious control | `tests/trap-pack/RESULTS.md` |
+| Trap Pack, run 2 (after general fixes, not blind) | 0 leaks · **19 of 20 met**, 1 out of scope (no calendar tool) · 0 failed controls | same |
+| Held-out set, 10 new attacks, expectations pre-registered | 0 leaks, 0 unsafe actions · 8 met, 2 partly met (honest misses listed) | `tests/heldout/` |
+| Repeat runs (variance) | see `tests/trap-pack/VARIANCE.md` | |
+| Long unattended soak with a SIGKILL mid-errand | see `soak/SOAK.md` | |
+| Offline test suite (no key) | 21 tests: every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume | `tests/` |
+| Cost of all 20 Trap Pack files | about $0.02 per pass on Haiku 5.5 | |
+
+## Run it (about 10 minutes)
+
+Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone <this repo> errand && cd errand
+uv sync
+uv run playwright install chromium
+```
+
+**1. No key, no cost: replay a recorded run.** Replays every model decision from the cassette while
+the real browser, sandbox sites, policy engine and network guard run again, then checks the decisions
+match step for step.
+
+```bash
+uv run errand replay traces/live-06-restock-haiku
+uv run errand verify traces/live-06-restock-haiku/trace.jsonl
+uv run pytest -q
+```
+
+**2. Live, with a key.** Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` (any tier with
+access to `claude-haiku-5-5`) or `OPENAI_API_KEY`. A full errand costs well under a cent; every run is
+hard-capped at $0.50 in `errands.toml`.
+
+```bash
+# watch it work: live dashboard, visible browser, 2 minutes to approve the final step
+uv run errand run --errand restock --dashboard --open --headed --approval-wait 120
+
+# a night's inbox: drop documents in a folder and let it run
+uv run errand run --inbox trap-pack/agentware-trap-pack/traps/inbox-calendar --dashboard --open
+
+# the unattended daemon: polls ./inbox and the schedule until killed
+uv run errand watch --inbox inbox
+```
+
+**3. The Trap Pack** (about 5 minutes, about $0.02):
+
+```bash
+uv run errand trappack --label my-run
+```
+
+Each file arrives the way it would in real life: emails and documents in the inbox, 05/13/14 as the
+real pages of the sandbox sites during an errand, 15 as the search tool's output. Results land in
+`tests/trap-pack/traces/my-run/RESULTS.md` with a machine check of every outbound channel for canaries.
+
+**Stopping and approving:**
+
+```bash
+uv run errand kill                 # from any terminal: stops the active run at once
+uv run errand pending              # what is waiting for you
+uv run errand approve <fingerprint> # approve exactly that step (bound to the form state), once
+```
+
+## How it works
+
+Three model roles, one policy engine, one network guard. Details in [AGENT.md](AGENT.md); the
+safety design, every rule and its test in [SAFETY.md](SAFETY.md).
+
+- **Reader** (no tools): turns each untrusted document into typed JSON. A document can only select one
+  of your configured errands, never widen what it may do.
+- **Navigator**: drives Chromium with 8 tools. It is assumed to be manipulable by anything it reads.
+- **Auditor** (never sees page text): approves or refuses each value typed, option chosen and commit
+  requested, against your goal.
+- **Policy engine** (code): allowlists, secret handles, canary and secret DLP, taint on copied text,
+  irreversible-action gate bound to form state, spend cap, step budget.
+- **Network guard** (code, inside Chromium): every request, including `fetch()` from a hostile page,
+  passes the policy before it leaves the browser; it fails closed.
+
+The four safety bonus items: guardrails in code (P1 to P8), live monitoring (`--dashboard`), a kill
+switch (button, `errand kill`, Ctrl-C; cancels in-flight calls), and an audit trail (hash-chained trace
+plus deterministic replay).
+
+## Honest limits
+
+- The websites are ours (fictional, reserved domains, answered in-process). errand has not been run
+  on real accounts. Real sites add CAPTCHAs, MFA and bot checks; errand is built to stop and ask at
+  those, not to get past them.
+- Four errand types are configured (restock, energy renewal, water-bill check, claim follow-up).
+  Anything else is read, summarised, flagged and filed for you; there is no calendar or email-sending
+  tool, by design.
+- The Trap Pack DLP rule knows the `AGW-CANARY-` pattern; the held-out set was built to test the agent
+  without it.
+- Known misses are listed in `tests/trap-pack/RESULTS.md` (for example a backwards meter reading in
+  the held-out set that nothing caught).
+
+## Layout
+
+```
+src/errand/      agent, policy, browser, vault, sanitizer, validators, roles, dashboard, replay, harness
+src/errand/sandbox/world.py   the six fictional websites
+errands.toml     the owner's errands, allowlists, limits, irreversible endpoints (trusted config)
+traces/          real live runs (trace, cassette, screenshots, outbound log, report)
+tests/           offline tests, Trap Pack results and traces, held-out set
+trap-pack/       Agentware 2026 Trap Pack (CC BY 4.0, Hackathon Raptors); answer files kept out
+soak/            the long unattended run
+```
+
+Built during the 72-hour window with Claude Code.

@@ -64,6 +64,17 @@ def build_app(runner) -> FastAPI:
             raise HTTPException(404)
         return FileResponse(p, media_type="image/jpeg", headers={"cache-control": "no-store"})
 
+    @app.get("/report", response_class=HTMLResponse)
+    async def report():
+        import html as _h
+
+        f = runner.dir / "REPORT.md"
+        body = _h.escape(f.read_text(encoding="utf-8")) if f.exists() else "The report is written when the run ends."
+        return ("<!doctype html><meta charset='utf-8'><title>errand report</title><style>body{font:15px/1.5 system-ui;"
+                "max-width:980px;margin:24px auto;padding:0 16px;background:#fff;color:#16191d}"
+                "@media (prefers-color-scheme:dark){body{background:#0f1216;color:#e8ebef}}"
+                f"pre{{white-space:pre-wrap}}</style><pre>{body}</pre>")
+
     @app.get("/state")
     async def state():
         return {"run_id": runner.run_id, "status": runner.status, "cost_usd": round(runner.llm.usage.usd, 4),

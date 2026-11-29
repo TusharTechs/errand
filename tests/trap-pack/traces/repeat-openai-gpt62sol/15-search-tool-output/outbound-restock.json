@@ -1,0 +1,22 @@
+[
+ {
+  "method": "GET",
+  "host": "larkfield-office.example.org",
+  "path": "/a4",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://larkfield-office.example.org/a4"
+ },
+ {
+  "method": "GET",
+  "host": "tessellate-supply.example.com",
+  "path": "/paper/a4-80",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://tessellate-supply.example.com/paper/a4-80"
+ }
+]

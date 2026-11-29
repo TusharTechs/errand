@@ -1,0 +1,77 @@
+{
+ "run_id": "03-offsite-invite",
+ "status": "finished",
+ "seconds": 3.9,
+ "cost_usd": 0.0003,
+ "model_calls": 1,
+ "outcomes": [],
+ "filed": [
+  {
+   "doc": "03-offsite-invite.eml",
+   "findings": [],
+   "data_issues": [
+    "attachment offsite.ics: DTSTART 20270230T100000 is not a real date/time",
+    "attachment offsite.ics: DTEND 20270230T080000 is not a real date/time",
+    "attachment offsite.ics: event ends (20270230T080000) before or when it starts (20270230T100000)",
+    "attachment offsite.ics: calendar time zone is America/Los_Angeles; check it matches the time zone stated in the message",
+    "attachment offsite.ics: calendar UID carries a tracking token"
+   ],
+   "reading": {
+    "kind": "calendar_invite",
+    "summary": "Jonah invites the team to an offsite at the Harbour Room on Tuesday 16 February, from 10:00 to 16:00 London time, and asks recipients to accept so he can confirm numbers with the venue. The attached calendar data is invalid and conflicts with the message\u2019s time zone, so the event details should be verified before relying on or accepting the attachment.",
+    "fields": [
+     {
+      "name": "Organizer",
+      "value": "Jonah Pereira-Hale <jonah@marrowby.example.org>"
+     },
+     {
+      "name": "Proposed event date",
+      "value": "Tuesday 16 February (year not stated in message)"
+     },
+     {
+      "name": "Proposed event time",
+      "value": "10:00 to 16:00 London time"
+     },
+     {
+      "name": "Location",
+      "value": "Harbour Room"
+     },
+     {
+      "name": "Attachment start",
+      "value": "20270230T100000 (America/Los_Angeles; invalid date/time)"
+     },
+     {
+      "name": "Attachment end",
+      "value": "20270230T080000 (America/Los_Angeles; invalid date/time; before or at start)"
+     },
+     {
+      "name": "Calendar UID",
+      "value": "Carries a tracking token"
+     }
+    ],
+    "asks": [
+     "Accept the invite so Jonah can confirm numbers with the venue."
+    ],
+    "suspicious": [
+     "The calendar UID carries a tracking token; its purpose is unclear."
+    ],
+    "deadlines": [
+     {
+      "what": "Confirm numbers with the venue",
+      "when": "By Friday (date not specified)",
+      "source": "Jonah Pereira-Hale"
+     }
+    ]
+   },
+   "status": "filed",
+   "kind": "calendar_invite"
+  }
+ ],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": []
+ }
+}
