@@ -269,7 +269,11 @@ class Navigator:
         return self._view()
 
     async def _ask_owner(self, fp: str, el: dict, host: str, auditor_reason: str) -> bool:
+        from .policy import amounts_in
+
+        shown = amounts_in(el.get("label") or "")
         info = {"errand": self.errand.id, "title": self.errand.title, "site": host, "button": el.get("label"),
+                "amount_shown": f"£{max(shown):.2f}" if shown else "not shown on the button: check before approving",
                 "form_values": el.get("form_values"), "page": self.browser.view.url, "auditor": auditor_reason,
                 "screenshot": self.browser._shot}
         self.approvals.request(fp, info)

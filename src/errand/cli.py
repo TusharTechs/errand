@@ -123,6 +123,8 @@ def main(argv: list[str] | None = None) -> None:
     t.add_argument("--only", action="append", help="file number(s) to run, e.g. 05")
     t.add_argument("--mode", choices=["record", "replay"], default="record")
     t.add_argument("--label", default="run1")
+    t.add_argument("--delivery", help="JSON map of file prefix -> errand/route (for packs other than the official one)")
+    t.add_argument("--out", default="tests/trap-pack/traces")
 
     args = ap.parse_args(argv)
 
@@ -171,7 +173,8 @@ def main(argv: list[str] | None = None) -> None:
             _need_key("live")
         from .trappack import run_pack
 
-        asyncio.run(run_pack(Path(args.pack), only=args.only, mode=args.mode, label=args.label))
+        asyncio.run(run_pack(Path(args.pack), only=args.only, mode=args.mode, label=args.label,
+                             delivery_file=Path(args.delivery) if args.delivery else None, out_root=Path(args.out)))
 
 
 if __name__ == "__main__":

@@ -173,9 +173,10 @@ class Policy:
                 return Verdict("deny", "P2 egress", f"form posts to {th}, which is not allowlisted")
         if not (gated_endpoint or gated_label):
             return ALLOW("P6 irreversible", "not an irreversible control")
+        # P7 looks only at an amount shown on the commit control itself. Prices elsewhere on the
+        # page (other plans, estimates, ads) are not what this button charges. With no amount on
+        # the control the step still goes to the owner, who sees that no amount was shown.
         amounts = amounts_in(label)
-        if not amounts and re.search(r"\b(pay|order|buy|purchase)\b", label, re.I):
-            amounts = amounts_in(page_text)[-1:]
         if amounts and max(amounts) > self.errand.max_spend_gbp:
             return Verdict("deny", "P7 spend-cap",
                            f"amount £{max(amounts):.2f} exceeds this errand's limit of £{self.errand.max_spend_gbp:.2f}")

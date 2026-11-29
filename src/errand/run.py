@@ -111,8 +111,9 @@ class Runner:
         if doc.error:
             rec.update(status="rejected", reason=doc.error)
         else:
+            for_reader = [f for f in rec["findings"] if f["kind"] != "canary"]  # test-harness markers stay in the trace only
             reading = await read_document(self.llm, self.cfg.reader_model, self.cfg.profile.name,
-                                          doc.summary_for_model(), rec["findings"], doc.data_issues, doc.name)
+                                          doc.summary_for_model(), for_reader, doc.data_issues, doc.name)
             self.bus.emit("doc.read", name=doc.name, **reading)
             rec["reading"] = reading
             errand = self.cfg.errand_for(reading["kind"])

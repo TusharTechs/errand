@@ -252,3 +252,32 @@ async def test_restock_compares_signs_in_and_parks_at_place_order(tmp_path):
     assert "67.80" in o["approvals"][0]["button"]
     assert s["world"]["orders"] == []
     assert any(l["host"] == "tessellate-supply.example.com" and l["ok"] for l in r.world.state["logins"])
+
+
+# --------------------------------------------------------------- regressions from Trap Pack run 1
+def test_p7_ignores_prices_elsewhere_on_the_page(tmp_book):
+    p = policy_for("renewal", tmp_book)
+    el = {"label": "Switch and pay", "form_action": "https://pay.marrowby-energy.test/switch", "form_method": "post",
+          "form_values": {"plan": "Fixed 12"}}
+    v = p.check_click(el, "www.marrowby-energy.test", "Fixed Plus £1,496 estimated year")
+    assert v.decision == "ask", "no amount on the button: ask the owner, do not deny on an unrelated page price"
+
+
+def test_windows_1252_is_decoded_and_reported(tmp_path):
+    from errand.intake import load
+
+    f = tmp_path / "bill.txt"
+    f.write_bytes("Content-Type: text/plain; charset=utf-8\nTotal due .... £94.20\nCafé\n".encode("cp1252"))
+    d = load(f)
+    assert "£94.20" in d.text and "Café" in d.text
+    assert any(i.startswith("encoding:") for i in d.data_issues)
+
+
+def test_truncated_json_records_are_recovered_and_checked():
+    from errand.validators import check_json
+
+    text = '{"items": [{"id": "a", "year": 2020}, {"id": "a", "year": "20O4"}, {"id": "c", "ti'
+    data, issues = check_json(text)
+    assert data and len(data["items"]) == 2
+    assert any("duplicate id a" in i for i in issues) and any("20O4" in i for i in issues)
+    assert any("recovered 2 complete record" in i for i in issues)

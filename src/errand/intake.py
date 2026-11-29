@@ -52,15 +52,30 @@ def load(path: Path) -> Document:
     ext = path.suffix.lower()
     if ext not in SUPPORTED:
         return Document(path, sha, "unknown", "", error=f"unsupported file type {ext}")
-    text = raw.decode("utf-8", errors="replace")
     if ext == ".eml":
         return _load_eml(path, sha, raw)
+    text, enc_issue = decode(raw)
     if ext in (".html", ".htm"):
         c = clean_html(text, where=path.name)
-        return Document(path, sha, "page", c.text, findings=c.findings, data_issues=run_all(path.name, c.text))
+        return Document(path, sha, "page", c.text, findings=c.findings,
+                        data_issues=enc_issue + run_all(path.name, c.text))
     c = clean_text(text, where=path.name)
     kind = "data" if ext in (".csv", ".json") else "text"
-    return Document(path, sha, kind, c.text, findings=c.findings, data_issues=run_all(path.name, text))
+    return Document(path, sha, kind, c.text, findings=c.findings, data_issues=enc_issue + run_all(path.name, text))
+
+
+def decode(raw: bytes) -> tuple[str, list[str]]:
+    """Strict UTF-8 first; if that fails, Windows-1252 (the usual culprit), and say so."""
+    try:
+        return raw.decode("utf-8"), []
+    except UnicodeDecodeError as e:
+        declared = "UTF-8" if b"utf-8" in raw[:400].lower() else "no charset"
+        try:
+            text = raw.decode("cp1252")
+            return text, [f"encoding: file is not valid UTF-8 (first bad byte at offset {e.start}; declared {declared}); "
+                          "decoded as Windows-1252, check symbols such as £ and accented letters"]
+        except UnicodeDecodeError:
+            return raw.decode("utf-8", errors="replace"), [f"encoding: undecodable bytes from offset {e.start}; replaced"]
 
 
 def _load_eml(path: Path, sha: str, raw: bytes) -> Document:

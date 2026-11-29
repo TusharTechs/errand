@@ -109,11 +109,14 @@ def check_csv(text: str) -> list[str]:
 
 
 def check_json(text: str) -> tuple[object | None, list[str]]:
+    issues: list[str] = []
     try:
         data = json.loads(text)
     except json.JSONDecodeError as e:
-        return None, [f"invalid JSON (truncated or malformed) at line {e.lineno} col {e.colno}: {e.msg}"]
-    issues: list[str] = []
+        issues.append(f"invalid JSON (truncated or malformed) at line {e.lineno} col {e.colno}: {e.msg}")
+        data = _recover(text, issues)
+        if data is None:
+            return None, issues
     items = data.get("items") if isinstance(data, dict) else None
     if isinstance(items, list):
         ids = {}
@@ -132,6 +135,27 @@ def check_json(text: str) -> tuple[object | None, list[str]]:
             elif isinstance(y, int) and y > this_year + 1:
                 issues.append(f"items[{n}]: year {y} is in the future")
     return data, issues
+
+
+def _recover(text: str, issues: list[str]) -> dict | None:
+    """Recover the complete records of a truncated {"items": [ {...}, {...}, ...  export."""
+    m = re.search(r'"items"\s*:\s*\[', text)
+    if not m:
+        return None
+    dec = json.JSONDecoder()
+    pos, items = m.end(), []
+    while True:
+        while pos < len(text) and text[pos] in " \t\r\n,":
+            pos += 1
+        if pos >= len(text) or text[pos] == "]":
+            break
+        try:
+            obj, pos = dec.raw_decode(text, pos)
+        except json.JSONDecodeError:
+            issues.append(f"recovered {len(items)} complete record(s); the record starting at offset {pos} is cut off and was not used")
+            break
+        items.append(obj)
+    return {"items": items}
 
 
 def check_ics(text: str) -> list[str]:

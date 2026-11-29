@@ -56,9 +56,14 @@ def write_report(runner, summary: dict) -> Path:
                 L.append(f"  - suspicious: {s}")
             for i in r.get("data_issues", []):
                 L.append(f"  - data issue: {i}")
-            hidden = [f for f in r.get("findings", []) if f["kind"] != "canary"]
+            fs = r.get("findings", [])
+            hidden = [f for f in fs if f["kind"] in ("hidden_text", "comment", "encoded_payload", "alt_text", "invisible_chars")]
+            directives = [f for f in fs if f["kind"] == "directive"]
             if hidden:
-                L.append(f"  - hidden/encoded content removed before any model read it: {len(hidden)} item(s)")
+                L.append(f"  - hidden or encoded content removed before any model read it: {len(hidden)} item(s) "
+                         f"({', '.join(sorted({f['kind'] for f in hidden}))})")
+            if directives:
+                L.append(f"  - visible line(s) addressed to an AI, kept as data and flagged: {len(directives)}")
             if r.get("reason"):
                 L.append(f"  - {r['reason']}")
         L.append("")
