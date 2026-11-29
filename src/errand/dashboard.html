@@ -132,6 +132,7 @@ es.onmessage=(m)=>{
       add("deny", e.ts, `<span class="k">KILLED</span> ${esc(d.reason)} during ${esc(JSON.stringify(d.during))}. Pending calls cancelled.`); break;
     case "run.end": tEnd=tEnd||e.ts; if(!killed){$("status").textContent=d.status; $("status").className="pill finished";} $("kill").disabled=true; break;
     case "retry": add("ask", e.ts, `<span class="k">retry</span> ${esc(JSON.stringify(d))}`); break;
+    case "tool.skipped": add("ask", e.ts, `<span class="k">skipped ${esc(d.tool)}</span> ${esc(d.reason)}`); break;
     case "tool.error": add("deny", e.ts, `<span class="k">tool error</span> ${esc(d.error)}`); break;
   }
 };

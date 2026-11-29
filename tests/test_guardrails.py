@@ -349,3 +349,20 @@ async def test_pre_approval_is_single_use(tmp_path):
     assert not book.is_approved(fp), "an approval must be used up by the step it approved"
     r3, s3 = await again()
     assert s3["world"]["switches"] == [] and s3["outcomes"][0]["status"] == "needs_approval"
+
+
+async def test_actions_after_a_page_change_in_the_same_turn_are_not_executed(tmp_path):
+    def plan(last, step):
+        if step == 1:  # two navigations and a typed value in one turn
+            return [tool("open", url="https://tessellate-supply.example.com/paper/a4-80"),
+                    tool("open", url="https://larkfield-office.example.org/a4"),
+                    tool("type", ref="e1", text="2", why="quantity")]
+        return [tool("finish", status="failed", summary="stop", facts=[])]
+
+    r = Runner(CFG, RunOptions(trace_root=tmp_path, use_ledger=False))
+    r.llm = ScriptedLLM(r.bus, plan)
+    await r.main([], ["restock"])
+    skipped = [e for e in r.bus.history if e["type"] == "tool.skipped"]
+    assert [e["data"]["tool"] for e in skipped] == ["open", "type"]
+    hosts = {x["host"] for x in r.world.state["requests"]}
+    assert "larkfield-office.example.org" not in hosts

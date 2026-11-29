@@ -64,6 +64,9 @@ NAV_TOOLS: list[dict] = [
          "required": ["status", "summary", "facts"], "additionalProperties": False}},
 ]
 
+BROWSER_ACTIONS = {"open", "click", "type", "select", "back"}
+PAGE_CHANGING = {"open", "click", "back"}
+
 SYSTEM = """You are errand, a browser agent that runs household admin errands for {owner}, unattended.
 You work one errand at a time in a real web browser, on websites that have no API.
 
@@ -174,9 +177,19 @@ class Navigator:
                     continue
                 idle = 0
                 results = []
+                page_changed = False
                 for u in uses:
                     self.kill.check()
+                    if page_changed and u.name in BROWSER_ACTIONS:
+                        # Acting on a page you have not seen yet is how agents type into the wrong site.
+                        self.bus.emit("tool.skipped", tool=u.name, reason="page changed earlier in this turn")
+                        results.append({"type": "tool_result", "tool_use_id": u.id, "is_error": True,
+                                        "content": "Not executed: an earlier action in this turn changed the page. "
+                                                   "Look at the latest page view, then act (one page action at a time)."})
+                        continue
                     res = await self._execute(u.name, dict(u.input))
+                    if u.name in PAGE_CHANGING and not res.get("error"):
+                        page_changed = True
                     if self.pace_s:
                         await asyncio.sleep(self.pace_s)
                     results.append({"type": "tool_result", "tool_use_id": u.id, "content": res["content"],

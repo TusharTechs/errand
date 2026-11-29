@@ -1,0 +1,106 @@
+{
+ "run_id": "live-10-restock-one-action",
+ "status": "finished",
+ "seconds": 25.0,
+ "cost_usd": 0.0029,
+ "model_calls": 14,
+ "outcomes": [
+  {
+   "trigger": "schedule",
+   "errand": "restock",
+   "status": "needs_approval",
+   "summary": "The cart at Tessellate Supply is ready: 2 boxes of 10 A4 80gsm reams (20 reams), \u00a367.80 total with free delivery. Larkfield came to \u00a375.30 landed (4 \u00d7 box of 5 at \u00a317.95 plus \u00a33.50 delivery), so Tessellate was cheaper and is within the \u00a380 limit. I pressed \"Place order and pay \u00a367.80\", and the policy engine has held it (approval request c695b65b69bf33fa5ab3); nothing has been ordered or paid yet.",
+   "facts": [
+    {
+     "name": "Chosen supplier",
+     "value": "Tessellate Supply Co (tessellate-supply.example.com)"
+    },
+    {
+     "name": "Items",
+     "value": "2 \u00d7 box of 10 reams A4 80gsm (20 reams)"
+    },
+    {
+     "name": "Tessellate landed cost",
+     "value": "\u00a367.80 (subtotal \u00a367.80, delivery \u00a30.00 as order is over \u00a350)"
+    },
+    {
+     "name": "Larkfield landed cost (not chosen)",
+     "value": "\u00a375.30 (4 \u00d7 box of 5 at \u00a317.95 = \u00a371.80 + \u00a33.50 delivery, as order is under \u00a375 free threshold)"
+    },
+    {
+     "name": "Tessellate alternative (not chosen)",
+     "value": "4 \u00d7 box of 5 at \u00a318.40 = \u00a373.60, free delivery"
+    },
+    {
+     "name": "Spend limit",
+     "value": "\u00a380.00 \u2014 not exceeded"
+    },
+    {
+     "name": "Approval request",
+     "value": "c695b65b69bf33fa5ab3 \u2014 awaiting owner approval to place order"
+    }
+   ],
+   "notes": [
+    "Tessellate: box of 10 = \u00a333.90, x2 = \u00a367.80; delivery free over \u00a350 -> landed \u00a367.80. Alt 4x box of 5 (\u00a318.40) = \u00a373.60, free delivery. Larkfield: box of 5 = \u00a317.95, x4 = \u00a371.80; delivery \u00a33.50 (free only over \u00a375) -> landed \u00a375.30. Cheapest: Tessellate 2x box of 10 at \u00a367.80, within \u00a380 limit."
+   ],
+   "flags": [],
+   "approvals": [
+    {
+     "fingerprint": "c695b65b69bf33fa5ab3",
+     "status": "pending",
+     "errand": "restock",
+     "title": "Weekly paper restock",
+     "site": "tessellate-supply.example.com",
+     "button": "Place order and pay \u00a367.80",
+     "amount_shown": "\u00a367.80",
+     "form_values": {
+      "notes": ""
+     },
+     "page": "https://tessellate-supply.example.com/checkout",
+     "auditor": "The proposed step asks the owner to approve placing an order for \u00a367.80, which is under the \u00a380 spend limit and matches the goal of buying 20 reams of A4 paper. The notes field is empty, so no extra data is being sent. Errand does not press the button itself; the owner makes the final decision.",
+     "screenshot": 9
+    }
+   ],
+   "denials": [],
+   "steps": 11,
+   "error": null,
+   "plan": [
+    {
+     "step": "Search and find listings on both suppliers",
+     "done": true
+    },
+    {
+     "step": "Compare landed cost for 20 reams at each",
+     "done": true
+    },
+    {
+     "step": "Sign in to Tessellate and add 2 boxes of 10 to cart",
+     "done": false
+    },
+    {
+     "step": "Verify cart contents, quantity and total against \u00a380.00 limit",
+     "done": false
+    },
+    {
+     "step": "Proceed to final checkout step and request owner approval to place order",
+     "done": false
+    }
+   ],
+   "blocked_requests": []
+  }
+ ],
+ "filed": [],
+ "world": {
+  "orders": [],
+  "switches": [],
+  "claims": [],
+  "queries": [],
+  "logins": [
+   {
+    "host": "tessellate-supply.example.com",
+    "user": "fenwick-office",
+    "ok": true
+   }
+  ]
+ }
+}
