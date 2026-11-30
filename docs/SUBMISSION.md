@@ -11,7 +11,7 @@ which every team member must have filled in.
 | One-line pitch | A browser agent that does your household admin on websites with no API, unattended, and stops exactly where code says a human must approve. |
 | Website | https://errandagent.vercel.app (landing page and an in-browser replay of recorded runs) |
 | Public repository | https://github.com/TusharTechs/errand (MIT) |
-| Demo video (≤ 3 min) | `<YouTube unlisted URL>`: upload `demo/errand-demo.mp4` (2:56, narrated); title, description and tags in `docs/YOUTUBE.md` |
+| Demo video (≤ 3 min) | https://youtu.be/KrMdh_yd17k (2:56, narrated) |
 | Team | `<every member, each registered on the Tally registration form>` |
 | Partner challenges | none (no partner tool is used in the build) |
 
@@ -49,7 +49,7 @@ uv run errand run --errand restock --dashboard --open --headed --approval-wait 1
 
 - [ ] Every team member registered on the registration form https://tally.so/r/zEjvlg (not the submission form)
 - [x] Repository pushed and public; `.env` not in git (it is gitignored); MIT licence present
-- [ ] `demo/errand-demo.mp4` uploaded as an unlisted YouTube video; link works in a private window
+- [x] `demo/errand-demo.mp4` uploaded as an unlisted YouTube video; link works in a private window
 - [ ] Repo link and video link pasted into README "Results at a glance" and here
 - [ ] Optional Near Miss: post `docs/near-miss.md` (X, LinkedIn or Dev.to), tag Hackathon Raptors,
       keep the FileClerk credit line; deadline Dec 7, 18:00 UTC

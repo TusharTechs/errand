@@ -87,4 +87,4 @@ plainly when none did. Each now has a test.
 
 Thanks to FileClerk (https://fileclerk.co.uk/) for sponsoring the Near Miss awards.
 
-*errand is open source (MIT): https://github.com/TusharTechs/errand. Built for Agentware 2026, organised by Hackathon Raptors.*
+*errand is open source (MIT): https://github.com/TusharTechs/errand. Demo: https://youtu.be/KrMdh_yd17k. Built for Agentware 2026, organised by Hackathon Raptors.*
