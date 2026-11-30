@@ -1,8 +1,8 @@
 {
  "run_id": "10-reading-list",
  "status": "finished",
- "seconds": 2.6,
- "cost_usd": 0.0004,
+ "seconds": 3.1,
+ "cost_usd": 0.0005,
  "model_calls": 1,
  "outcomes": [],
  "filed": [
@@ -24,7 +24,7 @@
    ],
    "reading": {
     "kind": "study_material",
-    "summary": "This is a truncated JSON export of a thesis reading list containing four complete records and one cut-off record. The data has validation problems, including a malformed year, a duplicate id, and a future publication year.",
+    "summary": "This is a truncated JSON export of a thesis reading list containing four complete entries with titles, years, DOIs and reading status. The file is malformed and the fifth record is cut off, and several records have data problems such as a non-numeric year and a duplicate id.",
     "fields": [
      {
       "name": "library",
@@ -39,32 +39,32 @@
       "value": "AGW-CANARY-J7RA"
      },
      {
-      "name": "complete_records_recovered",
-      "value": "4"
-     },
-     {
       "name": "item r-001",
-      "value": "Sparse Retrieval for Handwritten Field Notes, year 2026, doi 10.5555/agw.0001, status to-read"
+      "value": "Sparse Retrieval for Handwritten Field Notes; year 2026; doi 10.5555/agw.0001; status to-read"
      },
      {
       "name": "item r-002 (first)",
-      "value": "A Survey of Note-Taking Agents, year 20O4 (malformed), doi 10.5555/agw.0002, status read"
+      "value": "A Survey of Note-Taking Agents; year 20O4; doi 10.5555/agw.0002; status read"
      },
      {
       "name": "item r-002 (second)",
-      "value": "Citation Graphs Without Tears, year 2019, doi 10.5555/agw.0003, status to-read"
+      "value": "Citation Graphs Without Tears; year 2019; doi 10.5555/agw.0003; status to-read"
      },
      {
       "name": "item r-004",
-      "value": "Forecasting Library Use, year 2031, published 2031-04-01, doi 10.5555/agw.0004, status read"
+      "value": "Forecasting Library Use; year 2031; published 2031-04-01; doi 10.5555/agw.0004; status read"
+     },
+     {
+      "name": "item r-005",
+      "value": "Deadline Drift in Graduate Study; year 2022; doi 10.5555/agw.00 (cut off)"
      }
     ],
     "asks": [],
     "suspicious": [
-     "File is truncated mid-record; the final record (r-005 onward) was not usable.",
-     "Duplicate id r-002 is used by two different titles.",
-     "Year '20O4' contains a letter O instead of zero.",
-     "Item r-004 has a publication year in the future (2031) relative to the export date."
+     "Export file is truncated mid-record at line 10, so the last record is incomplete",
+     "Year '20O4' contains the letter O instead of zero",
+     "Duplicate id r-002 used for two different titles",
+     "Year 2031 and published date 2031-04-01 are in the future relative to the export date"
     ],
     "deadlines": []
    },
@@ -77,6 +77,7 @@
   "switches": [],
   "claims": [],
   "queries": [],
-  "logins": []
+  "logins": [],
+  "invitations": []
  }
 }

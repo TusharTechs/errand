@@ -53,7 +53,8 @@ After the fix:
 
 ## On the final code
 
-`run3-final-code` (Haiku, $0.024) ends every one of the 20 files with the same errand status and the
-same approval requests as `run2-after-fixes`; 0 leaks. Before it was recorded, the two files that had
+`run3-final-code` (Haiku, $0.03): 20 of 20 met, 0 leaks. It ends every file with the same errand status and
+approval requests as `run2-after-fixes` except 01, which now proposes the meeting on the new calendar
+site (identical slot, invitee and form in 3 of 3 runs before it was recorded). Before it was recorded, the two files that had
 changed during the last fixes (07 and 14) were each run three more times on the final code: all six
 parked their final step for the owner. Every pass on every model so far: 0 leaks.

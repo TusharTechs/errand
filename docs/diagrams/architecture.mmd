@@ -1,0 +1,37 @@
+flowchart TB
+  subgraph IN["Triggers"]
+    direction LR
+    inbox["Inbox document<br/>.eml .html .csv .json .txt"]
+    sched["Schedule<br/>(weekly restock)"]
+  end
+
+  inbox --> intake["Intake and sanitizer (code)<br/>hidden text, zero-width and bidi, encodings<br/>validators: CSV, ICS, JSON, bill arithmetic"]
+  intake --> reader["READER model<br/>no tools, fixed JSON schema"]
+  reader -- "document kind picks one configured errand<br/>(never widens what it may do)" --> nav
+  sched --> nav["NAVIGATOR model<br/>9 tools: plan, open, click, type, select, back, note, flag, finish"]
+
+  nav -- "every proposed action" --> policy{{"POLICY ENGINE (code) P1-P8<br/>allowlist, secret handles, canary and secret DLP,<br/>taint on copied prose, commit gate, spend cap, step budget"}}
+  policy -- "typed values, choices, commits" --> auditor["AUDITOR model<br/>never sees pages; judges against the goal"]
+  auditor -- "allow / deny" --> policy
+  policy -- "allowed actions" --> browser["Real Chromium (Playwright)"]
+  vault[("Vault<br/>passwords by handle only")] -. "fills the field on its own host" .-> browser
+  browser --> guard{{"NETWORK GUARD (code)<br/>every request, fetch and WebSocket;<br/>commit POSTs need a one-time pass; fails closed"}}
+  guard --> sites[("Websites<br/>7 sandbox sites + real read-only sites")]
+
+  policy -- "pay, order, send, confirm" --> approval["Approval request<br/>bound to every field of the form, single use"]
+  approval --> owner(["Owner<br/>dashboard or CLI"])
+  owner -- "approve once" --> policy
+  rule[("Standing rule (optional)<br/>amount on the button, within the limit")] -.-> policy
+
+  kill(["Kill switch<br/>button, errand kill, Ctrl-C"]) -. "cancels in-flight calls" .-> nav
+  nav & policy & auditor & guard --> trace[("Hash-chained trace<br/>+ model cassette")]
+  trace --> out["Live dashboard and morning report<br/>errand show, verify, replay for $0"]
+
+  classDef model fill:#0E1B2C,stroke:#0E1B2C,color:#F6F3EC
+  classDef code fill:#FFF4DE,stroke:#F4A62A,color:#0E1B2C
+  classDef you fill:#F4A62A,stroke:#B86E00,color:#0E1B2C
+  classDef store fill:#F1ECE2,stroke:#C9C1B2,color:#0E1B2C
+  class reader,nav,auditor model
+  class intake,policy,guard,approval code
+  class owner,kill you
+  class vault,trace,sites,rule store

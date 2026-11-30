@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  participant N as Navigator model
+  participant P as Policy engine
+  participant A as Auditor model
+  participant O as Owner
+  participant B as Chromium
+  participant G as Network guard
+  N->>P: click "Place order and pay £67.80"
+  P->>P: commit label or endpoint? spend cap? fingerprint of every field
+  P->>A: request_owner_approval (button, fields, agent's reason)
+  A-->>P: allow
+  P->>O: approval card: site, button, amount, every field
+  Note over N,O: unattended: the step is parked, the errand ends needs_approval
+  O-->>P: Approve once (or Deny: the agent is told, the errand ends blocked)
+  P->>P: recheck the fingerprint, consume the approval, issue a one-time network pass
+  P->>B: press the button
+  B->>G: POST /order
+  G-->>B: allowed once (the pass is spent, any second POST is refused)
+  P->>N: OWNER APPROVED, performed once (or: no request left the page, so it did not happen)

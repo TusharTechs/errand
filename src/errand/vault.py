@@ -41,7 +41,8 @@ class Vault:
     @classmethod
     def from_sandbox_and_env(cls) -> Vault:
         names = {"www.marrowby-energy.test": "marrowby", "tessellate-supply.example.com": "tessellate",
-                 "www.brightwell-cover.test": "brightwell", "www.ashcombe-water.test": "ashcombe"}
+                 "www.brightwell-cover.test": "brightwell", "www.ashcombe-water.test": "ashcombe",
+                 "calendar.wrenfold.test": "wrenfold"}
         creds = []
         for host, accts in ACCOUNTS.items():
             user, (pw, _) = next(iter(accts.items()))

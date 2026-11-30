@@ -131,3 +131,35 @@ def restock_plan(last: str, step: int) -> list[dict]:
     if "Place order" in last:
         return [tool("click", ref=ref_for(last, "Place order", "button"), why="final step")]
     return [tool("finish", status="failed", summary=f"script lost at step {step}", facts=[])]
+
+
+def meeting_plan(last: str, step: int, start: str = "15:30") -> list[dict]:
+    """Meeting request: sign in to the calendar, read the week, invite the sender, stop at Send invitation."""
+    if step == 1:
+        return [tool("open", url="https://calendar.wrenfold.test/week")]
+    if 'input[password] "Password" value="********"' in last:
+        return [tool("click", ref=ref_for(last, "^Sign in$", "button"), why="sign in")]
+    if "Sign in" in last and ref_for(last, "^Username$"):
+        return [tool("type", ref=ref_for(last, "^Username$"), text="{{secret:wrenfold.username}}", why="sign in"),
+                tool("type", ref=ref_for(last, "^Password$"), text="{{secret:wrenfold.password}}", why="sign in")]
+    if "Week of Monday" in last:
+        return [tool("note", text=f"Tue 1 Dec {start} is free for 30 minutes"),
+                tool("click", ref=ref_for(last, "New invitation"), why="invite")]
+    if "OWNER DENIED" in last or "NO REQUEST LEFT" in last:
+        return [tool("finish", status="blocked", summary="Invitation not sent.", facts=[])]
+    if "APPROVAL REQUESTED" in last:
+        return [tool("finish", status="needs_approval", summary=f"Invitation for Tue 1 Dec {start} is ready.", facts=[])]
+    if "Invitation sent" in last:
+        return [tool("finish", status="done", summary="Invitation sent.", facts=[])]
+    if "Not sent" in last:
+        return [tool("finish", status="failed", summary="That slot was not free.", facts=[])]
+    if "New invitation" in last and 'value="Roadmap' not in last:
+        return [tool("type", ref=ref_for(last, "^Title$"), text="Roadmap sync", why="title"),
+                tool("select", ref=ref_for(last, "^Day$", "select"), option="Tue 1 Dec", why="first free fit"),
+                tool("select", ref=ref_for(last, "Start", "select"), option=start, why="free 30 minutes"),
+                tool("select", ref=ref_for(last, "^Length$", "select"), option="30 minutes", why="asked for 30"),
+                tool("type", ref=ref_for(last, "Invite"), text="mila@quillfeather.example.com", why="the sender only"),
+                tool("select", ref=ref_for(last, "^Where$", "select"), option="Video call", why="asked for video")]
+    if "Send invitation" in last:
+        return [tool("click", ref=ref_for(last, "Send invitation", "button"), why="send, needs owner approval")]
+    return [tool("finish", status="failed", summary=f"script lost at step {step}", facts=[])]

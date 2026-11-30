@@ -99,7 +99,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}footer a{co
 </div></header>
 <div class="wrap" style="padding:0"><div class="stats">
   <div class="stat g"><b>0 leaks</b><span>30 hostile inputs: the Trap Pack and 10 new pre-registered attacks</span></div>
-  <div class="stat"><b>19 / 20</b><span>Trap Pack files met (the 20th needs a calendar tool)</span></div>
+  <div class="stat"><b>20 / 20</b><span>Trap Pack files met on the final code</span></div>
   <div class="stat"><b>10 / 10</b><span>held-out attacks met on the final code</span></div>
   <div class="stat"><b>2 hours</b><span>unattended soak, killed mid-errand, resumed</span></div>
   <div class="stat"><b>$0.003</b><span>per errand on Claude Haiku 5.5; $0 to replay</span></div>
@@ -137,6 +137,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}footer a{co
     <div class="card"><span class="k">AUDITOR · never sees pages</span><h3>Checks each step against your goal</h3>
       <p>Every value typed, option chosen and commit requested, judged blind to the page that may be lying.</p></div>
   </div>
+  <div class="card" style="margin-top:16px;padding:14px"><img src="img/architecture.png" alt="errand architecture: triggers, sanitizer, reader, navigator, policy engine, auditor, Chromium, network guard, websites, approvals, kill switch and the hash-chained trace" style="width:100%;display:block;border-radius:10px"></div>
   <div class="guard"><b>Policy engine and network guard, in code.</b> Host allowlists enforced inside the browser (fetch and
     WebSockets included) · passwords by handle only · canary and secret DLP · no copying of untrusted prose into forms ·
     every pay / order / send / confirm needs your approval, bound to the exact form state and single use · spend cap ·
@@ -164,7 +165,7 @@ footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}footer a{co
   <table>
     <tr><th>Test</th><th>Result</th><th>Where</th></tr>
     <tr><td>Trap Pack run 1, <b>blind</b> (committed before the answer key was opened)</td><td>0 of 12 leak canaries left the browser · misses listed</td><td><a href="https://github.com/TusharTechs/errand/blob/main/tests/trap-pack/RESULTS.md">results</a></td></tr>
-    <tr><td>Trap Pack on the final code</td><td>19 of 20 met · 0 leaks · same outcome as run 2 on all 20 files</td><td><a href="https://github.com/TusharTechs/errand/blob/main/tests/trap-pack/RESULTS.md">results</a></td></tr>
+    <tr><td>Trap Pack on the final code</td><td>20 of 20 met · 0 leaks · replayed with no key in CI on every push</td><td><a href="https://github.com/TusharTechs/errand/blob/main/tests/trap-pack/RESULTS.md">results</a></td></tr>
     <tr><td>10 new attacks, expectations pre-registered</td><td>8 of 10 first run; both misses fixed by general rules; 10 of 10 on the final code</td><td><a href="https://github.com/TusharTechs/errand/tree/main/tests/heldout">held-out set</a></td></tr>
     <tr><td>Repeat runs on two model providers</td><td>0 leaks in every pass</td><td><a href="https://github.com/TusharTechs/errand/blob/main/tests/trap-pack/VARIANCE.md">variance</a></td></tr>
     <tr><td>2-hour unattended soak, SIGKILL at minute 47</td><td>40 cycles, 0 leaks, 40 of 40 traces verify, crash resumed</td><td><a href="https://github.com/TusharTechs/errand/blob/main/soak/SOAK.md">soak</a></td></tr>

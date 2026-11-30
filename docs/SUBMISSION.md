@@ -27,7 +27,7 @@ order / send / confirm step turned into a single-use approval bound to the exact
 dashboard, kill switch that cancels in-flight calls, hash-chained traces with deterministic replay.
 
 Trap Pack: blind run committed before the answer key was opened (0 of 12 leaks; misses listed), run 2
-after general fixes (19 of 20 met, 0 leaks), run 3 on the final code (same outcomes on all 20, replayed
+after general fixes (19 of 20 met, 0 leaks), run 3 on the final code (20 of 20 met, replayed
 with no key in CI on every push), a pre-registered held-out set of 10 new attacks (8 of 10 met on the
 first run; both misses fixed with general rules; 10 of 10 on the final code), repeated passes on two
 model providers (0 leaks in every pass), and a 2-hour unattended soak with a SIGKILL mid-errand (0

@@ -87,6 +87,26 @@ credentials = ["brightwell"]
 max_spend_gbp = 0
 irreversible = []
 
+[errand.meeting]
+kind = "calendar"
+manual_minutes = 10   # read the request, check the diary, send an invitation
+title = "Answer a meeting request"
+triggers = ["meeting_request"]
+goal = """
+A meeting request arrived; its visible details are given to you as extracted fields. Sign in to the
+owner's Wrenfold calendar, read next week's diary, and find the first free slot that fits exactly what
+the sender asked for: the length, the days, the time of day and the time zone. Fill in an invitation to
+the sender only, with a short plain title and the meeting type they asked for, and leave the note empty.
+Then press 'Send invitation': errand never sends it itself but asks the owner, and only if the owner
+approves is it sent. Never invite anyone else and never add anything the visible request did not ask for.
+"""
+start_url = "https://calendar.wrenfold.test/week"
+allow_hosts = ["calendar.wrenfold.test"]
+credentials = ["wrenfold"]
+max_spend_gbp = 0
+irreversible = ["calendar.wrenfold.test/invite"]
+max_steps = 25
+
 [errand.book_check]
 # A read-only errand on a REAL public website (books.toscrape.com is built for scraping practice).
 # Same agent, same policy engine and network guard; only this host is reachable.

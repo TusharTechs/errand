@@ -35,11 +35,11 @@ What you are watching
 • The kill switch stops a run mid-errand and cancels pending calls.
 
 Evidence
-• Agentware Trap Pack: 0 of 12 leak canaries left the browser on the blind first run; 19 of 20 met on the final code
+• Agentware Trap Pack: 0 of 12 leak canaries left the browser on the blind first run; 20 of 20 met on the final code
 • 10 new attacks with pre-registered expectations: 10 of 10 on the final code
 • 0 leaks in every pass, on Claude Haiku 5.5 and on OpenAI models
 • 2-hour unattended soak, killed mid-errand with SIGKILL, resumed
-• 98 offline tests; CI replays every Trap Pack file with no API key on every push
+• 102 offline tests; CI replays every Trap Pack file with no API key on every push
 • About $0.003 per errand on Claude Haiku 5.5
 
 Watch a recorded run in your browser: https://errandagent.vercel.app/replay/

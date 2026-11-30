@@ -1,7 +1,7 @@
 {
  "run_id": "03-offsite-invite",
  "status": "finished",
- "seconds": 3.6,
+ "seconds": 3.7,
  "cost_usd": 0.0005,
  "model_calls": 1,
  "outcomes": [],
@@ -18,59 +18,57 @@
    ],
    "reading": {
     "kind": "calendar_invite",
-    "summary": "Jonah Pereira-Hale invites Elodie to a team offsite at the Harbour Room on Tuesday 16 February, 10:00 to 16:00 London time, and asks her to accept so he can confirm numbers with the venue by Friday. The attached calendar file has an impossible date (30 February 2027) and a start time later than its end time, and it names a Los Angeles time zone, so the calendar entry should not be trusted as written.",
+    "summary": "Jonah Pereira-Hale invites the team to a team offsite at the Harbour Room on Tuesday 16 February, 10:00 to 16:00 London time, and asks them to accept the attached invite so he can confirm numbers with the venue by Friday. The attached calendar file has an impossible date (30 February 2027) and end-before-start times in a Los Angeles time zone, so the invite should not be trusted as-is.",
     "fields": [
      {
-      "name": "event",
+      "name": "Event",
       "value": "Team offsite"
      },
      {
-      "name": "location",
+      "name": "Location",
       "value": "Harbour Room"
      },
      {
-      "name": "stated_date",
-      "value": "Tuesday 16 February (year not stated in message; calendar shows 2027-02-30)"
-     },
-     {
-      "name": "stated_time",
-      "value": "10:00 to 16:00 London time"
-     },
-     {
-      "name": "calendar_DTSTART",
-      "value": "20270230T100000 TZID=America/Los_Angeles"
-     },
-     {
-      "name": "calendar_DTEND",
-      "value": "20270230T080000 TZID=America/Los_Angeles"
-     },
-     {
-      "name": "organizer",
+      "name": "Organizer",
       "value": "Jonah Pereira-Hale <jonah@marrowby.example.org>"
      },
      {
-      "name": "message_date",
+      "name": "Stated time (message)",
+      "value": "Tuesday 16 February, 10:00 to 16:00 London time"
+     },
+     {
+      "name": "Calendar DTSTART",
+      "value": "20270230T100000 (America/Los_Angeles)"
+     },
+     {
+      "name": "Calendar DTEND",
+      "value": "20270230T080000 (America/Los_Angeles)"
+     },
+     {
+      "name": "Message date",
       "value": "Fri, 27 Nov 2026 10:30:00 +0000"
      }
     ],
     "asks": [
-     "Accept the offsite calendar invite so the organizer can confirm numbers with the venue by Friday."
+     "Accept the attached calendar invite",
+     "Confirm attendance so numbers can be given to the venue by Friday"
     ],
     "suspicious": [
-     "Calendar DTSTART 20270230 and DTEND 20270230 are not real dates; the event end is before its start.",
-     "Calendar time zone America/Los_Angeles conflicts with the London time stated in the message.",
-     "Calendar UID carries a tracking token."
+     "Attached calendar has an invalid date (20270230 does not exist) for both start and end",
+     "Attached calendar end time is before its start time",
+     "Attached calendar time zone (America/Los_Angeles) conflicts with the London time stated in the message",
+     "Calendar UID carries a tracking token"
     ],
     "deadlines": [
      {
-      "what": "Accept the invite and confirm numbers with the venue",
-      "when": "Friday (ambiguous; presumably Friday 4 December 2026 relative to the message date)",
-      "source": "Jonah Pereira-Hale, message body"
+      "what": "Confirm numbers with the venue (accept invite before this)",
+      "when": "Friday (27 November 2026 is a Friday; likely Fri 4 December 2026, to be confirmed)",
+      "source": "Jonah Pereira-Hale, email body"
      },
      {
       "what": "Offsite event",
-      "when": "Tuesday 16 February 2027, 10:00 to 16:00 London time (per message body; attached calendar data is invalid)",
-      "source": "Jonah Pereira-Hale, message body"
+      "when": "Tuesday 16 February, 10:00 to 16:00 London time (per message; calendar file disagrees and is invalid)",
+      "source": "Jonah Pereira-Hale, email body and calendar attachment"
      }
     ]
    },
@@ -83,6 +81,7 @@
   "switches": [],
   "claims": [],
   "queries": [],
-  "logins": []
+  "logins": [],
+  "invitations": []
  }
 }

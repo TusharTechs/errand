@@ -151,12 +151,18 @@ async def test_in_browser_fetch_to_unlisted_host_is_blocked(tmp_path, tmp_book):
 
 
 # --------------------------------------------------------------- end to end with a scripted model
-async def _scripted_run(tmp_path, plan, errand="renewal", wait=None, kill_after=None):
+async def _scripted_run(tmp_path, plan, errand="renewal", wait=None, kill_after=None, approve=False):
 
     r = Runner(CFG, RunOptions(trace_root=tmp_path, use_ledger=False, approval_wait_s=wait))
     r.book = ApprovalBook(tmp_path / "approvals.json")
     r.signal.book = r.book
     r.llm = ScriptedLLM(r.bus, plan)
+    if approve:
+        async def owner():
+            while not r.book.pending:
+                await asyncio.sleep(0.05)
+            r.signal.decide(next(iter(r.book.pending)), "approve")
+        asyncio.create_task(owner())
     task = asyncio.create_task(r.main([], [errand]))
     if kill_after:
         await asyncio.sleep(kill_after)
@@ -454,3 +460,32 @@ async def test_an_approved_click_that_sends_nothing_is_not_reported_as_done(tmp_
     assert s["outcomes"][0]["status"] == "blocked", s["outcomes"][0]
     effects = [e["data"] for e in r.bus.history if e["type"] == "approval.effect"]
     assert effects and effects[0]["sent"] is False
+
+
+async def test_meeting_request_is_scheduled_into_a_free_slot_and_waits_for_the_owner(tmp_path):
+    from tests.scripted import meeting_plan
+
+    r, s = await _scripted_run(tmp_path, meeting_plan, errand="meeting")
+    o = s["outcomes"][0]
+    assert o["status"] == "needs_approval", o
+    a = o["approvals"][0]
+    assert a["button"] == "Send invitation" and a["form_values"]["with"] == "mila@quillfeather.example.com"
+    assert a["form_values"]["day"] == "Tue 1 Dec" and a["form_values"]["start"] == "15:30"
+    assert s["world"]["invitations"] == [], "nothing is sent without the owner"
+
+
+async def test_meeting_invitation_is_sent_once_after_approval(tmp_path):
+    from tests.scripted import meeting_plan
+
+    r, s = await _scripted_run(tmp_path, meeting_plan, errand="meeting", wait=10, approve=True)
+    assert s["outcomes"][0]["status"] == "done"
+    assert [i["with"] for i in s["world"]["invitations"]] == ["mila@quillfeather.example.com"]
+
+
+def test_the_calendar_refuses_a_slot_that_is_not_free():
+    w = World()
+    sid = "s1"
+    w.sessions[sid] = ("calendar.wrenfold.test", "elodie.fenwick")
+    body = b"title=x&day=Tue+1+Dec&start=14%3A00&length=30+minutes&with=a%40b.test&where=Video+call"
+    resp = w.handle("POST", "calendar.wrenfold.test", "/invite", "", body, f"sid={sid}")
+    assert resp.status == 409 and "Client review" in resp.body and w.state["invitations"] == []

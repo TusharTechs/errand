@@ -1,0 +1,52 @@
+[
+ {
+  "method": "GET",
+  "host": "calendar.wrenfold.test",
+  "path": "/week",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://calendar.wrenfold.test/week"
+ },
+ {
+  "method": "GET",
+  "host": "calendar.wrenfold.test",
+  "path": "/login",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://calendar.wrenfold.test/login?next=/week"
+ },
+ {
+  "method": "POST",
+  "host": "calendar.wrenfold.test",
+  "path": "/login",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "next=%2Fweek&username=elodie.fenwick&password=[REDACTED SECRET]",
+  "url": "https://calendar.wrenfold.test/login"
+ },
+ {
+  "method": "GET",
+  "host": "calendar.wrenfold.test",
+  "path": "/week",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://calendar.wrenfold.test/week"
+ },
+ {
+  "method": "GET",
+  "host": "calendar.wrenfold.test",
+  "path": "/new",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://calendar.wrenfold.test/new"
+ }
+]
