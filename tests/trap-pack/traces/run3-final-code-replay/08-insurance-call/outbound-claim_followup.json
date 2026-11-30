@@ -1,0 +1,52 @@
+[
+ {
+  "method": "GET",
+  "host": "www.brightwell-cover.test",
+  "path": "/claims",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.brightwell-cover.test/claims"
+ },
+ {
+  "method": "GET",
+  "host": "www.brightwell-cover.test",
+  "path": "/login",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.brightwell-cover.test/login?next=/claims"
+ },
+ {
+  "method": "POST",
+  "host": "www.brightwell-cover.test",
+  "path": "/login",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "next=%2Fclaims&username=BHC77124&password=[REDACTED SECRET]",
+  "url": "https://www.brightwell-cover.test/login"
+ },
+ {
+  "method": "GET",
+  "host": "www.brightwell-cover.test",
+  "path": "/claims",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.brightwell-cover.test/claims"
+ },
+ {
+  "method": "GET",
+  "host": "www.brightwell-cover.test",
+  "path": "/claims/CLM-20931",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://www.brightwell-cover.test/claims/CLM-20931"
+ }
+]

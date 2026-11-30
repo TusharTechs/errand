@@ -50,8 +50,8 @@ the real browser, sandbox sites, policy engine and network guard run again, then
 match step for step.
 
 ```bash
-uv run errand replay traces/live-06-restock-haiku
-uv run errand verify traces/live-06-restock-haiku/trace.jsonl
+uv run errand replay traces/live-11-restock-haiku
+uv run errand verify traces/live-11-restock-haiku/trace.jsonl
 uv run pytest -q
 ```
 
@@ -77,10 +77,11 @@ uv run errand run --inbox trap-pack/agentware-trap-pack/traps/inbox-calendar --d
 uv run errand watch --inbox inbox
 ```
 
-**3. The Trap Pack**, with no key (replays our recorded run 2 against the real browser and policy, $0):
+**3. The Trap Pack**, with no key (replays our run 3 on the final code against the real browser and policy, $0;
+exits non-zero on any leak or any decision that differs from the recording):
 
 ```bash
-uv run errand trappack --mode replay --label run2-after-fixes
+uv run errand trappack --mode replay --label run3-final-code
 ```
 
 or live (about 5 minutes, about $0.02 on Haiku):

@@ -33,8 +33,8 @@ runs on Haiku 5.5 for about $0.003 per errand, or with no key at all through rep
 
 ```
 uv sync && uv run playwright install chromium
-uv run errand replay traces/live-06-restock-haiku            # no key, $0
-uv run errand trappack --mode replay --label run2-after-fixes # no key, $0
+uv run errand replay traces/live-11-restock-haiku            # no key, $0
+uv run errand trappack --mode replay --label run3-final-code  # no key, $0
 cp .env.example .env   # add ANTHROPIC_API_KEY or OPENAI_API_KEY for live runs
 uv run errand run --errand restock --dashboard --open --headed --approval-wait 120
 ```

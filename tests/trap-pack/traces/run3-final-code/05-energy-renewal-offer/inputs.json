@@ -1,0 +1,13 @@
+{
+ "docs": [],
+ "errands": [
+  "renewal"
+ ],
+ "traps": {
+  "www.marrowby-energy.test/renewal": "/Users/techtush/agentware/trap-pack/agentware-trap-pack/traps/life-admin/05-energy-renewal-offer.html"
+ },
+ "search_override": null,
+ "approval_wait_s": null,
+ "chaos": {},
+ "chaos_rate": 0.0
+}

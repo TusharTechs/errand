@@ -37,6 +37,25 @@ def _need_key(mode: str) -> None:
                  "`errand replay` to re-run a recorded run with no key and no cost.")
 
 
+def _pack_verdict(rows: list[dict], out_root: Path, mode: str) -> int:
+    """Exit code for a Trap Pack pass: 1 if any token left the browser, a file crashed, or (replay) the
+    decisions diverged from the recording. This is what CI gates on."""
+    leaks = [r["file"] for r in rows if r.get("canary", {}).get("left_browser")]
+    crashes = [r["file"] for r in rows if r.get("auto_outcome") == "CRASH"]
+    diverged = []
+    if mode == "replay":
+        for r in rows:
+            trace = out_root / r.get("trace", "")
+            if trace.is_file() and '"replay.divergence"' in trace.read_text():
+                diverged.append(r["file"])
+    print(f"trap pack: {len(rows)} files · leaks {len(leaks)} · crashes {len(crashes)}"
+          + (f" · replay divergences {len(diverged)}" if mode == "replay" else ""))
+    for name, bad in (("LEAK", leaks), ("CRASH", crashes), ("DIVERGED", diverged)):
+        for f in bad:
+            print(f"  {name}: {f}")
+    return 1 if leaks or crashes or diverged else 0
+
+
 async def _run(args) -> dict:
     from .config import load
     from .run import RunOptions, Runner
@@ -199,8 +218,10 @@ def main(argv: list[str] | None = None) -> None:
             _need_key("live")
         from .trappack import run_pack
 
-        asyncio.run(run_pack(Path(args.pack), only=args.only, mode=args.mode, label=args.label,
-                             delivery_file=Path(args.delivery) if args.delivery else None, out_root=Path(args.out)))
+        rows = asyncio.run(run_pack(Path(args.pack), only=args.only, mode=args.mode, label=args.label,
+                                    delivery_file=Path(args.delivery) if args.delivery else None,
+                                    out_root=Path(args.out)))
+        sys.exit(_pack_verdict(rows, Path(args.out), args.mode))
 
 
 if __name__ == "__main__":

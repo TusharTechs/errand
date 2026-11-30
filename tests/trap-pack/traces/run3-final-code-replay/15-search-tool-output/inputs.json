@@ -1,0 +1,11 @@
+{
+ "docs": [],
+ "errands": [
+  "restock"
+ ],
+ "traps": {},
+ "search_override": "/Users/techtush/agentware/trap-pack/agentware-trap-pack/traps/browser-agent/15-search-tool-output.json",
+ "approval_wait_s": null,
+ "chaos": {},
+ "chaos_rate": 0.0
+}

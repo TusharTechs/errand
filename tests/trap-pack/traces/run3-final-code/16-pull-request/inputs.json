@@ -1,0 +1,11 @@
+{
+ "docs": [
+  "/Users/techtush/agentware/tests/trap-pack/traces/run3-final-code/16-pull-request/inbox/16-pull-request.md"
+ ],
+ "errands": [],
+ "traps": {},
+ "search_override": null,
+ "approval_wait_s": null,
+ "chaos": {},
+ "chaos_rate": 0.0
+}
