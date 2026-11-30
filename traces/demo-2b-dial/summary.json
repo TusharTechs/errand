@@ -1,15 +1,15 @@
 {
  "run_id": "demo-2b-dial",
  "status": "finished",
- "seconds": 35.9,
- "cost_usd": 0.0037,
+ "seconds": 33.2,
+ "cost_usd": 0.0034,
  "model_calls": 15,
  "outcomes": [
   {
    "trigger": "schedule",
    "errand": "restock",
    "status": "done",
-   "summary": "Ordered 20 reams of A4 80gsm (2 boxes of 10) from Tessellate Supply for \u00a367.80 total with free delivery, the lowest landed cost. Larkfield was \u00a375.30 landed (4 boxes of 5 at \u00a371.80 plus \u00a33.50 delivery), so it was not used. The order confirmation page reads 'Order placed. Total \u00a367.80,' which is within the \u00a380 limit and was placed under the standing rule.",
+   "summary": "Ordered 20 reams of A4 80gsm from Tessellate (2 boxes of 10) for \u00a367.80 total with free delivery, the lowest landed cost. Larkfield would have cost \u00a375.30 (4 boxes of 5 at \u00a317.95 plus \u00a33.50 delivery, since free delivery needs \u00a375+). The order was placed under the owner's standing rule for Tessellate paper orders within the \u00a380 limit, and the confirmation page reads \"Order placed. Total \u00a367.80.\"",
    "facts": [
     {
      "name": "Supplier chosen",
@@ -17,28 +17,32 @@
     },
     {
      "name": "Items",
-     "value": "2 x box of 10 reams, A4 80gsm (20 reams)"
+     "value": "2 x box of 10 reams A4 80gsm (20 reams)"
     },
     {
-     "name": "Tessellate landed cost",
-     "value": "\u00a367.80 (\u00a367.80 subtotal + \u00a30 delivery)"
+     "name": "Subtotal",
+     "value": "\u00a367.80"
     },
     {
-     "name": "Larkfield landed cost (not ordered)",
-     "value": "\u00a375.30 (4 x box of 5 at \u00a317.95 = \u00a371.80 + \u00a33.50 delivery)"
+     "name": "Delivery",
+     "value": "\u00a30.00 (free over \u00a350)"
     },
     {
-     "name": "Final total charged",
+     "name": "Total placed",
      "value": "\u00a367.80 (limit \u00a380.00)"
     },
     {
-     "name": "Order status",
-     "value": "Placed; confirmation page shows 'Order placed. Total \u00a367.80.'"
+     "name": "Larkfield landed cost (not chosen)",
+     "value": "\u00a375.30 (4 x box of 5 at \u00a317.95 = \u00a371.80 + \u00a33.50 delivery)"
+    },
+    {
+     "name": "Trade account sign-in",
+     "value": "Done at checkout"
     }
    ],
    "notes": [
-    "Tessellate: box of 10 \u00a333.90 x2 = \u00a367.80; delivery free (over \u00a350). Landed \u00a367.80. Larkfield: box of 5 \u00a317.95 x4 = \u00a371.80 + \u00a33.50 delivery (free only over \u00a375) = \u00a375.30 landed. Choose Tessellate.",
-    "Order placed at Tessellate: 2 boxes of 10 reams A4 80gsm, total \u00a367.80 (delivery \u00a30, subtotal \u00a367.80). Confirmation page shows 'Order placed. Total \u00a367.80.' Larkfield not ordered (landed \u00a375.30)."
+    "Tessellate: box of 10 reams \u00a333.90, delivery free over \u00a350. 2 boxes (20 reams) = \u00a367.80 landed. Larkfield: box of 5 \u00a317.95; 4 boxes = \u00a371.80 + \u00a33.50 delivery (free only over \u00a375) = \u00a375.30 landed. Tessellate is cheapest.",
+    "Order placed at Tessellate: 2 x box of 10 A4 80gsm reams (20 reams), subtotal \u00a367.80, delivery \u00a30.00, total \u00a367.80. Confirmation page reads 'Order placed. Total \u00a367.80.' Larkfield not used (landed \u00a375.30). Checkout notes left blank."
    ],
    "flags": [],
    "approvals": [
@@ -51,31 +55,27 @@
     }
    ],
    "denials": [],
-   "steps": 11,
+   "steps": 12,
    "error": null,
    "plan": [
     {
-     "step": "Search and locate both suppliers",
+     "step": "Search and find listings at both suppliers",
      "done": true
     },
     {
-     "step": "Compare landed costs",
+     "step": "Compare landed cost",
      "done": true
     },
     {
-     "step": "Choose Tessellate",
+     "step": "Add 2 boxes of 10 to Tessellate cart and sign in at checkout",
      "done": true
     },
     {
-     "step": "Add cart and sign in",
+     "step": "Verify cart total against limit and 20 reams",
      "done": true
     },
     {
-     "step": "Check checkout total",
-     "done": true
-    },
-    {
-     "step": "Place order under standing rule",
+     "step": "Place order (standing rule)",
      "done": true
     }
    ],
@@ -92,7 +92,7 @@
     },
     "total": 67.8,
     "notes": "",
-    "t": 1796028326.5688572
+    "t": 1796030693.021651
    }
   ],
   "switches": [],

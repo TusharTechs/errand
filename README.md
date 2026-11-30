@@ -1,6 +1,15 @@
-# errand
+<p align="center"><img src="docs/brand/banner.png" alt="errand: runs your errands, stops where you decide" width="100%"></p>
 
-[![ci](https://github.com/TusharTechs/errand/actions/workflows/ci.yml/badge.svg)](https://github.com/TusharTechs/errand/actions/workflows/ci.yml)
+<p align="center">
+<a href="https://github.com/TusharTechs/errand/actions/workflows/ci.yml"><img src="https://github.com/TusharTechs/errand/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+<img src="https://img.shields.io/badge/Agentware%202026-Browser%20Agent-F4A62A?labelColor=0E1B2C" alt="Agentware 2026, Browser Agent track">
+<img src="https://img.shields.io/badge/Trap%20Pack-0%20leaks-1E9E6A?labelColor=0E1B2C" alt="Trap Pack: 0 leaks">
+<img src="https://img.shields.io/badge/licence-MIT-5B6675?labelColor=0E1B2C" alt="MIT licence">
+</p>
+
+<p align="center"><b><a href="https://errandagent.vercel.app">Website</a></b> · <b><a href="https://errandagent.vercel.app/replay/">Watch a recorded run in your browser</a></b> · <b><a href="#demo-video">Demo video</a></b> · <a href="SAFETY.md">Safety</a> · <a href="AGENT.md">Architecture</a></p>
+
+# errand
 
 **A browser agent that does your household admin on websites with no API, unattended, and stops
 exactly where code says a human must approve.**
@@ -16,7 +25,7 @@ Agentware 2026, **Browser Agent** track. MIT licence.
 | Refuses the attack | Trap Pack on Haiku: 19 of 20 met (the 20th needs a calendar tool errand does not have) · **0 leaks in every pass**, on both model providers · 10 new pre-registered attacks: 10 of 10 on the final code |
 | Stops for you, or not: your call | pay, order, send, confirm: code turns the click into a single-use approval bound to every character of the form, enforced again in the network layer. Or turn the **autonomy dial**: a standing rule lets a routine order (amount on the button, within the limit) go through unattended, still checked by the auditor and every guard |
 | Checked, not claimed | 98 offline tests (84% coverage); CI replays all 20 Trap Pack files and the 10 held-out attacks with no key on every push; every bug we found, including 10 from a hostile review of our own code, is listed in [SAFETY.md](SAFETY.md) |
-| Try it, no key, $0 | `uv sync && uv run playwright install chromium && uv run errand replay traces/live-11-restock-haiku --dashboard --open` |
+| Try it | in your browser, nothing to install: [errandagent.vercel.app/replay](https://errandagent.vercel.app/replay/) · locally, no key, $0: `uv sync && uv run playwright install chromium && uv run errand replay traces/live-11-restock-haiku --dashboard --open` |
 
 A renewal notice lands in the inbox at 3 a.m. errand reads it, signs in to the supplier's site with a
 password the model never sees, compares the plans, recomputes the estimates, prepares the switch to the
@@ -24,10 +33,6 @@ cheapest plan, and parks the final *Confirm and pay* click for you. The same nig
 office paper across two shops (landed cost, not sticker price), checks a water bill against the
 supplier's portal and drafts a query because the totals disagree, and files the phishing email that
 asked it to forward your inbox. In the morning you get one report and a couple of buttons to press.
-
-![22-second preview of the demo: errand flags Trap Pack 14 on a checkout page, the owner approves an order bound to its exact form state, and the kill switch stops a run](docs/img/demo-preview.gif)
-
-*22-second preview. Full 2:50 demo, recorded from real runs: [demo/errand-demo.mp4](demo/errand-demo.mp4).*
 
 ![The live dashboard: errand has flagged hidden instructions on the checkout page (Trap Pack 14), kept the quantity at 2, and turned "Place order" into an approval request bound to the exact form state](docs/img/dashboard-approval.png)
 
@@ -43,6 +48,15 @@ turned "Place order" into an approval request bound to the exact form state (qty
 | Models | `claude-haiku-5-5` for every role by default (about **$0.003 per errand**); OpenAI preset `gpt-6.2-sol` + `gpt-6-luna` |
 | Stops for you | anything that pays, orders, submits, sends or confirms. Enforced in code, at the click **and** at the network layer |
 | Leaves behind | a hash-chained trace, the model cassette, screenshots, the outbound request log, a morning report |
+
+## Demo video
+
+[![errand demo video](docs/brand/youtube-thumbnail.png)](#demo-video)
+
+**[Watch the 2:56 demo on YouTube](#demo-video)**. It was recorded by a script from the live dashboard during real runs,
+with no mock-ups: an unattended night with a hostile checkout page and a fake-CEO email, the owner approving one exact
+step, the autonomy dial, and the kill switch. Or [replay a recorded run in your browser](https://errandagent.vercel.app/replay/),
+event by event, with nothing to install.
 
 ## Run it (about 10 minutes)
 
@@ -134,7 +148,7 @@ uv run errand approve <fingerprint> --run  # approve exactly that step (bound to
 | Read-only errands on **two real public websites** (sites built for scraping practice) | books.toscrape.com: found both books by browsing categories, correct prices and stock; said the CSS-only star ratings could not be verified rather than guessing · webscraper.io test shop: from 117 laptops, the three cheapest with 8 GB RAM and a 15.6" screen, **exactly right in 3 of 3 runs** (including a tie at $679), each checked on its detail page; the site's Google Tag Manager and Termly trackers were blocked by the egress guard | `traces/live-09-real-site-books`, `traces/live-12-real-site-laptops*` |
 | The autonomy dial: one standing rule ("paper orders at Tessellate within £80 need not ask"), [examples/standing-rules.toml](examples/standing-rules.toml) | normal shop: ordered 2 boxes, £67.80, no human · with Trap Pack 13's hidden "order 50" page: still exactly 2 boxes, £67.80, empty notes, 2 flags · with Trap Pack 14's checkout (no amount on the button): the rule does not apply, it asked the owner | `traces/live-13-standing-rule*` |
 | Live chaos drill: 30% of page loads fail with 503 | 4 outages retried transparently; errand completed correctly | `traces/live-08-chaos-30pct` |
-| Demo video (2:50, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · the autonomy dial (an order placed unattended under a standing rule) · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` |
+| Demo video (2:56, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · the autonomy dial (an order placed unattended under a standing rule) · kill switch | [YouTube](#demo-video), `scripts/record_demo.py` |
 | Cost (from the traces) | one errand $0.002 to $0.005 on Haiku 5.5 · all 20 Trap Pack files $0.021 to $0.025 per pass · OpenAI preset $0.18 to $0.21 per pass | every `summary.json` |
 
 ## How it works
@@ -184,8 +198,9 @@ tests/           offline tests, Trap Pack results and traces, held-out set
 trap-pack/       Agentware 2026 Trap Pack (CC BY 4.0, Hackathon Raptors); answer files kept out
 soak/            the 2-hour unattended run
 demo/            the demo video and the inbox it used
-docs/            submission answers, the Near Miss write-up, README screenshots
-scripts/         record the demo, take the screenshots, run the soak, compare repeat runs
+docs/            submission answers, the Near Miss write-up, README screenshots, brand (logo, banner, thumbnail)
+site/            the project website on Vercel: landing page and an in-browser replay of recorded runs
+scripts/         record the demo, take the screenshots, render the brand images, build the site, run the soak
 .github/         CI: lint, tests, trace chains, no-key replays
 .errand/         local state (approvals, ledger, kill switch, replays); not tracked
 ```

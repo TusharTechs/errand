@@ -130,7 +130,7 @@ class BrowserSession:
         self.slow_mo = slow_mo
         self.search_override = search_override
         self.view: View | None = None
-        self._shot = 0
+        self._shot = len(list(self.screens.glob("*.jpg")))  # continue the run's numbering: a second errand must not overwrite the first's frames
         self._pw = self._browser = self._ctx = self.page = None
         self.blocked: list[dict] = []
         self.outbound: list[dict] = []

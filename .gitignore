@@ -10,3 +10,5 @@ trap-pack/sealed/
 out/
 demo/raw/
 .coverage
+site/.vercel
+.vercel

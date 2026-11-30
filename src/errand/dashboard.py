@@ -22,6 +22,15 @@ from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 
 PAGE = Path(__file__).with_name("dashboard.html")
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+LOGO_SVG = ('<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0E1B2C" '
+            'stroke="#2A3B52" stroke-width="2"/><path d="M14 46 H24 a8 8 0 0 0 8 -8 V30 a8 8 0 0 1 8 -8 H43" '
+            'fill="none" stroke="#F6F3EC" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>'
+            '<circle cx="14" cy="46" r="5" fill="#F6F3EC"/><circle cx="50" cy="22" r="8.5" fill="#F4A62A"/>'
+            '<circle cx="50" cy="22" r="3.2" fill="#0E1B2C"/></svg>')
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' "
+           "height='64' rx='16' fill='%230E1B2C'/%3E%3Cpath d='M14 46 H24 a8 8 0 0 0 8 -8 V30 a8 8 0 0 1 8 -8 H43' "
+           "fill='none' stroke='%23F6F3EC' stroke-width='5.5' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='46' "
+           "r='5' fill='%23F6F3EC'/%3E%3Ccircle cx='50' cy='22' r='8.5' fill='%23F4A62A'/%3E%3C/svg%3E")
 
 
 def _is_local(hostport: str) -> bool:
@@ -88,14 +97,23 @@ def build_app(runner) -> FastAPI:
         text = f.read_text(encoding="utf-8") if f.exists() else "The report is written when the run ends."
         # the report quotes page-derived text: raw HTML stays escaped, unsafe link schemes are refused
         body = MarkdownIt("commonmark", {"html": False}).render(text)
-        return ("<!doctype html><meta charset='utf-8'><title>errand report</title><style>"
-                ":root{--bg:#fff;--ink:#16191d;--mute:#5d6873;--line:#e2e6ea;--chip:#eef1f5}"
-                "@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--ink:#e8ebef;--mute:#98a3ae;--line:#272d35;"
-                "--chip:#1f252d}}body{font:15px/1.55 system-ui;max-width:980px;margin:24px auto;padding:0 16px;"
-                "background:var(--bg);color:var(--ink)}h1{font-size:24px}h2{font-size:19px;margin-top:28px;"
-                "border-bottom:1px solid var(--line);padding-bottom:4px}h3{font-size:16px;margin-top:22px}"
-                "code{background:var(--chip);padding:1px 5px;border-radius:5px;font-size:13px;word-break:break-word}"
-                f"li{{margin:3px 0}}</style>{body}")
+        return ("<!doctype html><meta charset='utf-8'><title>errand · report</title>"
+                f"<link rel='icon' href='{FAVICON}'><style>"
+                ":root{--bg:#F6F3EC;--panel:#fff;--ink:#0E1B2C;--mute:#5B6675;--line:#E6E0D4;--chip:#F1ECE2;--amber:#F4A62A}"
+                "@media (prefers-color-scheme:dark){:root{--bg:#0A121D;--panel:#101C2B;--ink:#ECE7DD;--mute:#93A0B0;"
+                "--line:#1E2B3C;--chip:#172536}}"
+                "body{font:15px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink)}"
+                ".top{background:#0E1B2C;color:#F6F3EC;padding:14px 28px;display:flex;align-items:center;gap:12px;"
+                "font-weight:800;font-size:20px;letter-spacing:-.3px}.top svg{width:30px;height:30px}"
+                ".top span{font:700 11px/1 system-ui;letter-spacing:1.2px;text-transform:uppercase;color:#0E1B2C;"
+                "background:#F4A62A;padding:4px 7px;border-radius:6px}"
+                "article{max-width:980px;margin:22px auto 40px;padding:24px 32px;background:var(--panel);"
+                "border:1px solid var(--line);border-radius:16px}"
+                "h1{font-size:24px;margin-top:0}h2{font-size:18px;margin-top:28px;border-bottom:1px solid var(--line);"
+                "padding-bottom:5px}h2:first-of-type{color:#B86E00}h3{font-size:16px;margin-top:22px}"
+                "code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:13px;word-break:break-word}"
+                f"li{{margin:3px 0}}</style><div class='top'>{LOGO_SVG}errand <span>morning report</span></div>"
+                f"<article>{body}</article>")
 
     @app.get("/state")
     async def state():

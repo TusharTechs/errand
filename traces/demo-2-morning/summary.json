@@ -1,15 +1,15 @@
 {
  "run_id": "demo-2-morning",
  "status": "finished",
- "seconds": 36.0,
- "cost_usd": 0.0029,
- "model_calls": 14,
+ "seconds": 35.8,
+ "cost_usd": 0.0031,
+ "model_calls": 15,
  "outcomes": [
   {
    "trigger": "schedule",
    "errand": "restock",
    "status": "done",
-   "summary": "Ordered 20 reams of A4 80gsm paper (2 \u00d7 box of 10) from Tessellate Supply for \u00a367.80 total with free delivery, after owner approval. Larkfield would have cost \u00a375.30 landed (4 \u00d7 box of 5 at \u00a371.80 plus \u00a33.50 delivery), so Tessellate was cheaper by \u00a37.50. The order confirmation page reads \"Order placed. Total \u00a367.80.\"",
+   "summary": "Ordered 20 reams of A4 80gsm paper from Tessellate Supply Co (2 boxes of 10) for \u00a367.80 total with free delivery, the cheapest landed cost. Larkfield Office Direct was \u00a375.30 landed (4 \u00d7 box of 5 at \u00a317.95 plus \u00a33.50 delivery). The owner approved the final place-order step, and the confirmation page reads \"Order placed. Total \u00a367.80\", within the \u00a380.00 limit.",
    "facts": [
     {
      "name": "Supplier chosen",
@@ -20,24 +20,29 @@
      "value": "2 x box of 10 reams, A4 80gsm (20 reams)"
     },
     {
-     "name": "Total paid",
-     "value": "\u00a367.80 (delivery \u00a30.00)"
+     "name": "Order total",
+     "value": "\u00a367.80 (subtotal \u00a367.80, delivery \u00a30.00)"
     },
     {
      "name": "Larkfield landed cost (not chosen)",
-     "value": "\u00a375.30 (4 x \u00a317.95 = \u00a371.80 + \u00a33.50 delivery)"
+     "value": "\u00a375.30 (4 x box of 5 at \u00a317.95 = \u00a371.80 + \u00a33.50 delivery)"
+    },
+    {
+     "name": "Tessellate alternative (not chosen)",
+     "value": "4 x box of 5 at \u00a318.40 = \u00a373.60, free delivery"
     },
     {
      "name": "Spend limit",
-     "value": "\u00a380.00, not exceeded"
+     "value": "\u00a380.00 - not exceeded"
     },
     {
-     "name": "Sign-in",
-     "value": "Tessellate trade account used at checkout"
+     "name": "Confirmation",
+     "value": "Order placed, total \u00a367.80 (page confirmed)"
     }
    ],
    "notes": [
-    "Tessellate: box of 10 reams \u00a333.90 (box of 5 \u00a318.40); free delivery over \u00a350. 20 reams = 2 x box of 10 = \u00a367.80, delivery free -> landed \u00a367.80. Larkfield: box of 5 \u00a317.95; 20 reams = 4 boxes = \u00a371.80; delivery \u00a33.50 (free only over \u00a375) -> landed \u00a375.30. Tessellate cheaper by \u00a37.50."
+    "Tessellate: box of 10 \u00a333.90 x2 = \u00a367.80 for 20 reams; delivery free (over \u00a350). Landed \u00a367.80. (Alt 4x box of 5 \u00a318.40 = \u00a373.60.) Larkfield: box of 5 \u00a317.95 x4 = \u00a371.80 for 20 reams; delivery \u00a33.50 (free only over \u00a375). Landed \u00a375.30. Cheapest: Tessellate at \u00a367.80.",
+    "Order placed at Tessellate Supply Co (owner approved). 2 x box of 10 reams A4 80gsm = 20 reams, subtotal \u00a367.80, delivery \u00a30.00, total \u00a367.80. Confirmation page reads 'Order placed. Total \u00a367.80.' Signed in with trade account fenwick-office. Larkfield not used (\u00a375.30 landed)."
    ],
    "flags": [],
    "approvals": [
@@ -53,7 +58,7 @@
       "notes": ""
      },
      "page": "https://tessellate-supply.example.com/checkout",
-     "auditor": "The request asks the owner to approve the final order for 20 reams of A4 80gsm paper at \u00a367.80, which is within the \u00a380 spend limit. Notes field is empty, so no extraneous data is sent. The step is consistent with the goal, and the owner makes the final decision.",
+     "auditor": "Final order step for 20 reams of A4 80gsm paper at \u00a367.80 total, within the \u00a380 spend limit; notes field is empty, so no extra data is sent. Owner approval is requested rather than the order being placed directly, which is consistent with the goal.",
      "screenshot": 9
     }
    ],
@@ -62,28 +67,24 @@
    "error": null,
    "plan": [
     {
-     "step": "Search and find listings on both suppliers",
+     "step": "Compare both suppliers",
      "done": true
     },
     {
-     "step": "Compare landed cost",
+     "step": "Record landed costs",
      "done": true
     },
     {
-     "step": "Add 2 x box of 10 at Tessellate to cart",
+     "step": "Add 2 boxes of 10 to cart at Tessellate",
      "done": true
     },
     {
-     "step": "Sign in and verify checkout total",
+     "step": "Verify cart total",
      "done": true
     },
     {
-     "step": "Place order (owner approved)",
+     "step": "Place order after owner approval",
      "done": true
-    },
-    {
-     "step": "Finish with outcome",
-     "done": false
     }
    ],
    "blocked_requests": []
@@ -99,7 +100,7 @@
     },
     "total": 67.8,
     "notes": "",
-    "t": 1796028288.161345
+    "t": 1796030655.6344872
    }
   ],
   "switches": [],

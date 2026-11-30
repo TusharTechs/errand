@@ -246,3 +246,19 @@ def test_a_standing_rule_needs_the_amount_on_the_control_and_respects_the_cap(bo
     assert p.check_click(el, "tessellate-supply.example.com", "").decision == "allow"
     el["label"] = "Place order and pay £678.00"
     assert p.check_click(el, "tessellate-supply.example.com", "").decision == "deny"
+
+
+async def test_two_errands_in_one_run_keep_every_screenshot(tmp_path, book):
+    screens = tmp_path / "screens"
+    vault = Vault.from_sandbox_and_env()
+    bus = EventBus(tmp_path / "t.jsonl", "t")
+    for eid, url in (("restock", "https://tessellate-supply.example.com/paper/a4-80"),
+                     ("renewal", "https://www.marrowby-energy.test/account")):
+        b = BrowserSession(World(), policy(eid, book), vault, bus, screens)
+        await b.start()
+        try:
+            await b.open(url)
+        finally:
+            await b.close()
+    shots = sorted(p.name for p in screens.glob("*.jpg"))
+    assert shots == ["0001.jpg", "0002.jpg"], shots

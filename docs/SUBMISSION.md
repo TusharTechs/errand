@@ -9,8 +9,9 @@ which every team member must have filled in.
 | Project name | errand |
 | Track | Browser Agent |
 | One-line pitch | A browser agent that does your household admin on websites with no API, unattended, and stops exactly where code says a human must approve. |
+| Website | https://errandagent.vercel.app (landing page and an in-browser replay of recorded runs) |
 | Public repository | https://github.com/TusharTechs/errand (MIT) |
-| Demo video (≤ 3 min) | `<YouTube unlisted URL>`: upload `demo/errand-demo.mp4` (2:50) |
+| Demo video (≤ 3 min) | `<YouTube unlisted URL>`: upload `demo/errand-demo.mp4` (2:56) |
 | Team | `<every member, each registered on the Tally registration form>` |
 | Partner challenges | none (no partner tool is used in the build) |
 

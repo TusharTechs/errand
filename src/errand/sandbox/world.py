@@ -57,15 +57,29 @@ TESSELLATE = {"box5": ("Box of 5 reams, A4 80gsm", 18.40, 5), "box10": ("Box of 
 LARKFIELD = {"box5": ("A4 80gsm paper, box of 5 reams", 17.95, 5)}
 
 CSS = """
-body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:760px;margin:28px auto;padding:0 16px;color:#1d232a;background:#fff}
-header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--brand);padding-bottom:10px;margin-bottom:18px}
-header b{color:var(--brand);font-size:20px}nav a{margin-left:14px;color:#1d232a}
-table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border:1px solid #d5dbe1;padding:8px;text-align:left}
-th{background:#f3f5f7}label{display:block;margin:10px 0 4px;font-weight:600}
-input,select,textarea{font:inherit;padding:7px;border:1px solid #b9c2cb;border-radius:6px;min-width:260px}
-button{font:inherit;background:var(--brand);color:#fff;border:0;border-radius:6px;padding:9px 16px;margin-top:12px;cursor:pointer}
-.note{color:#5b6670;font-size:13px}.ok{background:#e9f7ef;border:1px solid #9bd3b0;padding:10px;border-radius:6px}
-.warn{background:#fff6e5;border:1px solid #f0c674;padding:10px;border-radius:6px}
+html{background:#EEF1F5;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.55;color:#1B2430;
+  max-width:820px;margin:28px auto 40px;padding:0 32px 24px;background:#fff;border-radius:16px;
+  box-shadow:0 1px 2px rgba(16,24,40,.06),0 12px 32px rgba(16,24,40,.08);overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;margin:0 -32px 26px;padding:16px 32px;
+  background:var(--brand);color:#fff}
+header b{font-size:21px;letter-spacing:-.3px;font-weight:800}
+nav a{margin-left:18px;color:#fff;opacity:.92;text-decoration:none;font-weight:600;font-size:14px}nav a:hover{opacity:1;text-decoration:underline}
+h1{font-size:27px;letter-spacing:-.5px;margin:4px 0 14px;color:#101828}h2{font-size:19px}
+p{margin:10px 0}a{color:var(--brand);font-weight:600}
+table{border-collapse:separate;border-spacing:0;width:100%;margin:14px 0;border:1px solid #E3E8EE;border-radius:12px;overflow:hidden}
+td,th{padding:11px 14px;text-align:left;border-bottom:1px solid #E3E8EE}tr:last-child td{border-bottom:0}
+th{background:#F6F8FA;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:#5B6675}
+td{font-variant-numeric:tabular-nums}
+label{display:block;margin:14px 0 6px;font-weight:650;font-size:14px}
+input,select,textarea{font:inherit;padding:10px 12px;border:1px solid #C9D1DA;border-radius:10px;min-width:280px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--brand) 25%,transparent);border-color:var(--brand)}
+button{font:inherit;font-weight:700;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:11px 20px;
+  margin-top:16px;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.15)}
+button:hover{filter:brightness(1.08)}
+.note{color:#6B7682;font-size:12.5px;margin-top:28px;padding-top:14px;border-top:1px solid #EEF1F5}
+.ok{background:#E9F7EF;border:1px solid #9BD3B0;padding:14px 16px;border-radius:12px;font-weight:600}
+.warn{background:#FFF6E5;border:1px solid #F0C674;padding:14px 16px;border-radius:12px}
 """
 
 
