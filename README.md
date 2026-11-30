@@ -40,7 +40,7 @@ asked it to forward your inbox. In the morning you get one report and a couple o
 Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone <this repo> errand && cd errand
+git clone https://github.com/TusharTechs/errand.git errand && cd errand
 uv sync
 uv run playwright install chromium
 ```

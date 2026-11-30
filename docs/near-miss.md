@@ -66,4 +66,4 @@ approved click returns "OWNER APPROVED this exact step; performed once; approval
 
 Thanks to FileClerk (https://fileclerk.co.uk/) for sponsoring the Near Miss awards.
 
-*errand is open source (MIT): <repo link>. Built for Agentware 2026 by Hackathon Raptors.*
+*errand is open source (MIT): https://github.com/TusharTechs/errand. Built for Agentware 2026, organised by Hackathon Raptors.*

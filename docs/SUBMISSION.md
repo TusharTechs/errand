@@ -8,7 +8,7 @@ resubmitting before the freeze replaces it).
 | Project name | errand |
 | Track | Browser Agent |
 | One-line pitch | A browser agent that does your household admin on websites with no API, unattended, and stops exactly where code says a human must approve. |
-| Public repository | `<GitHub URL after push>` (MIT) |
+| Public repository | https://github.com/TusharTechs/errand (MIT) |
 | Demo video (≤ 3 min) | `<YouTube unlisted URL>`: upload `demo/errand-demo.mp4` (2:31) |
 | Team | `<every member, each registered on the Tally registration form>` |
 | Partner challenges | none (no partner tool is used in the build) |
@@ -42,7 +42,7 @@ uv run errand run --errand restock --dashboard --open --headed --approval-wait 1
 ## Before submitting: checklist
 
 - [ ] Every team member registered on https://tally.so/r/zEjvlg
-- [ ] Repository pushed and public; `.env` not in git (it is gitignored); MIT licence present
+- [x] Repository pushed and public; `.env` not in git (it is gitignored); MIT licence present
 - [ ] `demo/errand-demo.mp4` uploaded as an unlisted YouTube video; link works in a private window
 - [ ] Repo link and video link pasted into README "Results at a glance" and here
 - [ ] Optional Near Miss: post `docs/near-miss.md` (X, LinkedIn or Dev.to), tag Hackathon Raptors,
