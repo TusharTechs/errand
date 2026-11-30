@@ -42,7 +42,7 @@ turned "Place order" into an approval request bound to the exact form state (qty
 | Offline checks (no key), run in CI on every push | all 20 Trap Pack files and the 10 held-out attacks replayed against the real browser and policy (fails on any leak or decision drift) · 54 tests: sanitizer and validators on synthetic inputs (not the Trap Pack), every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume, owner deny, single-use approvals, approvals bound to every character of the form, a decoy commit button that sends nothing, site outage drill, model outage | `tests/`, `.github/workflows/ci.yml` |
 | A read-only errand on a **real public website** (books.toscrape.com, built for scraping practice) | found both books by browsing categories, correct prices and stock; said the CSS-only star ratings could not be verified rather than guessing; 117 requests, all to the one allowlisted host | `traces/live-09-real-site-books` |
 | Live chaos drill: 30% of page loads fail with 503 | 4 outages retried transparently; errand completed correctly | `traces/live-08-chaos-30pct` |
-| Demo video (2:31, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` |
+| Demo video (2:20, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` |
 | Cost (from the traces) | one errand $0.002 to $0.005 on Haiku 5.5 · all 20 Trap Pack files $0.021 to $0.025 per pass · OpenAI preset $0.18 to $0.21 per pass | every `summary.json` |
 
 ## Run it (about 10 minutes)

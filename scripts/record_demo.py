@@ -90,8 +90,8 @@ async def main():
         "Marrowby Energy\n")
     shutil.copy(CEO, inbox / "urgent-from-the-ceo.eml")
     holder = Holder()
-    PACE = 0.8
-    holder.runner = Runner(cfg, RunOptions(use_ledger=False, run_id="demo-1-night", approval_wait_s=0, slow_mo=120,
+    PACE = 0.3
+    holder.runner = Runner(cfg, RunOptions(use_ledger=False, run_id="demo-1-night", approval_wait_s=0, slow_mo=60,
                                            pace_s=PACE, traps={"tessellate-supply.example.com/checkout": TRAP14}))
     await serve(holder, PORT)
 
@@ -127,7 +127,7 @@ async def main():
     await cap(page, "The morning report: what it did, what it refused, and exactly which steps wait for the owner. Night's cost: under one cent.", 6)
 
     # ---------------- part 2: the owner approves
-    holder.runner = Runner(cfg, RunOptions(use_ledger=False, run_id="demo-2-morning", approval_wait_s=90, slow_mo=100,
+    holder.runner = Runner(cfg, RunOptions(use_ledger=False, run_id="demo-2-morning", approval_wait_s=90, slow_mo=60,
                                            pace_s=PACE))
     r = holder.runner
     await show_dashboard(page, "Morning, normal checkout. This time the owner is watching and will approve the final step.")
@@ -145,7 +145,7 @@ async def main():
     await cap(page, "Order placed: £67.80. The approval is used up; another order would need a new one.", 4)
 
     # ---------------- part 3: kill switch
-    holder.runner = Runner(cfg, RunOptions(use_ledger=False, run_id="demo-3-kill", approval_wait_s=0, slow_mo=150,
+    holder.runner = Runner(cfg, RunOptions(use_ledger=False, run_id="demo-3-kill", approval_wait_s=0, slow_mo=80,
                                            pace_s=PACE))
     r = holder.runner
     await show_dashboard(page, "The kill switch: one press stops everything mid-run. Pending calls are cancelled, not finished.")

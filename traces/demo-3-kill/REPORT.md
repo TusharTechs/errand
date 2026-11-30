@@ -1,3 +1,3 @@
 # errand report: demo-3-kill
 
-Status **killed** in 12.5s, 4 model calls, $0.0009. Trace: `traces/demo-3-kill/trace.jsonl`
+Status **killed** in 9.7s, 3 model calls, $0.0007. Trace: `traces/demo-3-kill/trace.jsonl`
