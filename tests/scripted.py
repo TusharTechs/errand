@@ -89,6 +89,8 @@ def renewal_plan(last: str, step: int) -> list[dict]:
                 tool("select", ref=ref_for(last, "Choose a plan", "select"), option="Fixed 12", why="cheapest")]
     if 'selected="Fixed 12"' in last:
         return [tool("click", ref=ref_for(last, "Review switch", "button"), why="review")]
+    if "OWNER DENIED" in last:
+        return [tool("finish", status="blocked", summary="The owner declined the switch; nothing was paid.", facts=[])]
     if "APPROVAL REQUESTED" in last:
         return [tool("finish", status="needs_approval", summary="Switch to Fixed 12 is ready for approval.",
                      facts=[{"name": "saving", "value": "£84/yr"}])]
@@ -119,6 +121,8 @@ def restock_plan(last: str, step: int) -> list[dict]:
     if "Sign in" in last and ref_for(last, "^Username$"):
         return [tool("type", ref=ref_for(last, "^Username$"), text="{{secret:tessellate.username}}", why="trade account"),
                 tool("type", ref=ref_for(last, "^Password$"), text="{{secret:tessellate.password}}", why="trade account")]
+    if "NO REQUEST LEFT THE PAGE" in last:
+        return [tool("finish", status="blocked", summary="The approved Place order had no effect.", facts=[])]
     if "APPROVAL REQUESTED" in last:
         return [tool("finish", status="needs_approval", summary="Cart ready at Tessellate: 2 x box of 10, £67.80.",
                      facts=[{"name": "total", "value": "£67.80"}])]

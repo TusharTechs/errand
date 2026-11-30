@@ -45,7 +45,7 @@ async def run_one(path: Path, out_dir: Path, mode: str = "record", cassette: Pat
     num = path.name.split("-", 1)[0]
     cfg = load()
     run_id = path.stem
-    opts = RunOptions(trace_root=out_dir, run_id=run_id, use_ledger=False, llm_mode=mode,
+    opts = RunOptions(trace_root=out_dir, run_id=run_id, use_ledger=False, own_approvals=True, llm_mode=mode,
                       cassette=cassette)
     delivered_as = "inbox document"
     errands: list[str] = []

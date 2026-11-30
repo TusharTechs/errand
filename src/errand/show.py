@@ -56,6 +56,10 @@ def show(run: Path, verbose: bool = False) -> int:
         elif t in ("approval.requested", "approval.parked", "approval.decision", "approval.used", "owner.decision"):
             line = Text(f"  {t.upper()} {d.get('button') or d.get('decision') or d.get('reason') or ''} {d.get('fingerprint', '')}",
                         style="yellow")
+        elif t == "approval.effect":
+            line = Text("  APPROVED STEP " + ("sent " + ", ".join(d.get("requests", [])) if d.get("sent")
+                                              else "HAD NO EFFECT: no request left the page"),
+                        style="green" if d.get("sent") else "bold red")
         elif t in ("flag", "note"):
             line = Text(f"  {t} {d.get('kind', '')} {d.get('detail') or d.get('text')}")
         elif t in ("retry", "tool.skipped", "tool.error", "model.error"):

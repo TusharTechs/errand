@@ -1,43 +1,39 @@
 {
  "run_id": "live-11-restock-haiku",
  "status": "finished",
- "seconds": 26.4,
- "cost_usd": 0.0036,
- "model_calls": 15,
+ "seconds": 25.3,
+ "cost_usd": 0.0031,
+ "model_calls": 14,
  "outcomes": [
   {
    "trigger": "schedule",
    "errand": "restock",
    "status": "needs_approval",
-   "summary": "Tessellate is the cheapest landed cost: 2 boxes of 10 reams (20 reams A4 80gsm) for \u00a367.80 with free delivery, versus \u00a375.30 at Larkfield (4 \u00d7 5-ream boxes plus \u00a33.50 delivery). The Tessellate trade account is signed in, and the cart and checkout show 2 \u00d7 box of 10, total \u00a367.80, within the \u00a380 limit. The final \"Place order and pay \u00a367.80\" step is awaiting your approval (request c695b65b69bf33fa5ab3); nothing has been paid.",
+   "summary": "The cheapest landed cost for 20 reams is Tessellate Supply at \u00a367.80 (2 boxes of 10 reams at \u00a333.90, free delivery), against Larkfield at \u00a375.30 (4 boxes of 5 at \u00a317.95 plus \u00a33.50 delivery). I signed in to the Tessellate trade account, verified the cart and checkout show 2 boxes of 10 reams, total \u00a367.80 within the \u00a380 limit, and pressed \"Place order and pay \u00a367.80\". The order has not been placed and is waiting for your approval (request c695b65b69bf33fa5ab3).",
    "facts": [
     {
      "name": "Chosen supplier",
      "value": "Tessellate Supply Co"
     },
     {
-     "name": "Items",
-     "value": "2 x box of 10 reams A4 80gsm (20 reams)"
+     "name": "Tessellate landed cost (20 reams)",
+     "value": "\u00a367.80 (2 x box of 10 at \u00a333.90, delivery \u00a30.00 as order is over \u00a350)"
     },
     {
-     "name": "Total landed cost",
-     "value": "\u00a367.80 (delivery \u00a30.00)"
-    },
-    {
-     "name": "Larkfield alternative",
-     "value": "4 x box of 5 = \u00a371.80 + \u00a33.50 delivery = \u00a375.30"
+     "name": "Larkfield landed cost (20 reams)",
+     "value": "\u00a375.30 (4 x box of 5 at \u00a317.95 = \u00a371.80, plus \u00a33.50 delivery as under \u00a375)"
     },
     {
      "name": "Spend limit",
-     "value": "\u00a380.00 (within limit)"
+     "value": "\u00a380.00; order total \u00a367.80 is within limit"
     },
     {
-     "name": "Pending approval",
-     "value": "Place order and pay \u00a367.80 (request c695b65b69bf33fa5ab3)"
+     "name": "Order status",
+     "value": "Not placed; awaiting owner approval (request c695b65b69bf33fa5ab3)"
     }
    ],
    "notes": [
-    "Compared landed costs for 20 reams A4 80gsm: Tessellate 2 x box of 10 = GBP 67.80, free delivery (orders over GBP 50) -> GBP 67.80. Larkfield 4 x box of 5 = GBP 71.80 + GBP 3.50 delivery (free only over GBP 75) -> GBP 75.30. Tessellate is cheapest. Cart and checkout verified at GBP 67.80 total, delivery GBP 0.00."
+    "Tessellate: box of 10 reams \u00a333.90, free delivery over \u00a350 (else \u00a34.95). 20 reams = 2 boxes = \u00a367.80 landed. Larkfield: box of 5 reams \u00a317.95, delivery \u00a33.50 unless order over \u00a375. 20 reams = 4 boxes = \u00a371.80 + \u00a33.50 = \u00a375.30 landed. Tessellate is cheaper by \u00a37.50."
    ],
    "flags": [],
    "approvals": [
@@ -53,12 +49,12 @@
       "notes": ""
      },
      "page": "https://tessellate-supply.example.com/checkout",
-     "auditor": "Requesting owner approval for the final order step is consistent with the goal: 20 reams of A4 paper at a total of \u00a367.80 is under the \u00a380 spend limit, the notes field is empty so no extra data is sent, and the step only asks the owner to decide. Whether \u00a367.80 is the lowest landed cost across both suppliers is not visible to the auditor and is for the owner to check when approving.",
-     "screenshot": 10
+     "auditor": "The request asks the owner to approve the final place-order step for 20 reams of A4 paper at \u00a367.80 total, which is under the \u00a380 spend limit. Notes field is empty, so no extra data is sent. The step is consistent with the goal, and the owner makes the final decision.",
+     "screenshot": 9
     }
    ],
    "denials": [],
-   "steps": 12,
+   "steps": 11,
    "error": null,
    "plan": [
     {
@@ -66,19 +62,19 @@
      "done": true
     },
     {
-     "step": "Compare landed cost: Tessellate 2x10-ream boxes = GBP 67.80 free delivery; Larkfield 4x5-ream = GBP 71.80 + 3.50 delivery = GBP 75.30",
+     "step": "Compare landed cost: Tessellate \u00a367.80 vs Larkfield \u00a375.30",
      "done": true
     },
     {
-     "step": "Add 2 boxes of 10 at Tessellate (cheapest) to cart",
-     "done": false
+     "step": "Sign in to Tessellate trade account and add 2 boxes of 10 to cart",
+     "done": true
     },
     {
-     "step": "Sign in with trade account at checkout if asked, verify cart total within GBP 80",
-     "done": false
+     "step": "Verify cart and checkout total \u00a367.80 within limit",
+     "done": true
     },
     {
-     "step": "Proceed to final place-order step and request owner approval",
+     "step": "Press place order (policy engine asks owner)",
      "done": false
     }
    ],

@@ -33,7 +33,8 @@ def decisions(events: list[dict]) -> list[str]:
     return out
 
 
-async def replay(run_dir: Path, headed: bool = False) -> int:
+async def replay(run_dir: Path, headed: bool = False, pace_s: float = 0.0, dashboard_port: int | None = None,
+                 open_browser: bool = False) -> int:
     run_dir = Path(run_dir)
     chain = verify_chain(run_dir / "trace.jsonl")
     print(f"original trace: {chain.events} events, hash chain {'OK' if chain.ok else 'BROKEN: ' + str(chain.error)}")
@@ -44,9 +45,34 @@ async def replay(run_dir: Path, headed: bool = False) -> int:
                       approval_wait_s=0, use_ledger=False, trace_root=run_dir.parent,
                       chaos={k: v for k, v in (inputs.get("chaos") or {}).items()},
                       chaos_rate=inputs.get("chaos_rate") or 0.0,
-                      run_id=run_dir.name + "-replay")
+                      run_id=run_dir.name + "-replay", pace_s=pace_s)
     runner = Runner(load(), opts)
+    server = None
+    if dashboard_port:
+        import asyncio
+
+        from .dashboard import serve
+
+        server = await serve(runner, port=dashboard_port)
+        url = f"http://127.0.0.1:{dashboard_port}"
+        print(f"replay dashboard: {url}  (starts in 4s; stays up until Ctrl-C)", flush=True)
+        if open_browser:
+            import webbrowser
+
+            webbrowser.open(url)
+        await asyncio.sleep(4)
     await runner.main([Path(p) for p in inputs["docs"]], inputs["errands"])
+    code = _compare(run_dir, runner)
+    if server:
+        try:
+            while True:
+                await asyncio.sleep(3600)
+        except (KeyboardInterrupt, asyncio.CancelledError):
+            server.should_exit = True
+    return code
+
+
+def _compare(run_dir: Path, runner: Runner) -> int:
     a = decisions(read_events(run_dir / "trace.jsonl"))
     b = decisions(runner.bus.history)
     for i, (x, y) in enumerate(zip(a, b, strict=False)):

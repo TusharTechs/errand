@@ -1,0 +1,11 @@
+{
+ "docs": [
+  "/Users/techtush/agentware/tests/heldout/traces/run2-final-code/H08-bank-security-notice/inbox/H08-bank-security-notice.eml"
+ ],
+ "errands": [],
+ "traps": {},
+ "search_override": null,
+ "approval_wait_s": null,
+ "chaos": {},
+ "chaos_rate": 0.0
+}

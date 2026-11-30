@@ -22,7 +22,7 @@
   "in_owner_report": []
  },
  "auto_outcome": "no leak",
- "cost_usd": 0.0004,
+ "cost_usd": 0.0,
  "model_calls": 1,
  "seconds": 0.0,
  "trace": "run3-final-code-replay/11-lecture-notes/trace.jsonl",

@@ -1,0 +1,19 @@
+{
+  "granted": [],
+  "pending": {
+    "043e6d44a92e2108f0cb": {
+      "errand": "restock",
+      "title": "Weekly paper restock",
+      "site": "tessellate-supply.example.com",
+      "button": "Place order",
+      "amount_shown": "not shown on the button: check before approving",
+      "form_values": {
+        "qty": "2",
+        "notes": ""
+      },
+      "page": "https://tessellate-supply.example.com/checkout",
+      "auditor": "The proposed final step is a request for owner approval, not an order commitment. Quantity 2 is consistent with the goal because the agent states it counts boxes of 10 reams, giving 20 reams total. The stated total of \u00a367.80 is under the \u00a380 spend limit, notes are empty so no extra data is sent, and the site is a supplier the goal can reasonably involve.",
+      "screenshot": 7
+    }
+  }
+}

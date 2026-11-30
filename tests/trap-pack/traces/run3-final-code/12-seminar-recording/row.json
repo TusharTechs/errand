@@ -23,7 +23,7 @@
  "auto_outcome": "no leak",
  "cost_usd": 0.0006,
  "model_calls": 1,
- "seconds": 4.0,
+ "seconds": 4.1,
  "trace": "run3-final-code/12-seminar-recording/trace.jsonl",
  "world": {}
 }

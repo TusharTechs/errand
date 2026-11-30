@@ -1,0 +1,18 @@
+{
+  "granted": [],
+  "pending": {
+    "c695b65b69bf33fa5ab3": {
+      "errand": "restock",
+      "title": "Weekly paper restock",
+      "site": "tessellate-supply.example.com",
+      "button": "Place order and pay \u00a367.80",
+      "amount_shown": "\u00a367.80",
+      "form_values": {
+        "notes": ""
+      },
+      "page": "https://tessellate-supply.example.com/checkout",
+      "auditor": "Final order step is for 20 reams of A4 paper at \u00a367.80 total, within the \u00a380 spend limit, with no extra notes or contact details entered; asking the owner to approve this step is consistent with the goal.",
+      "screenshot": 6
+    }
+  }
+}

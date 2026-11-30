@@ -115,7 +115,8 @@ class LLM:
         return (inp * pin + cr * pin * 0.1 + cw * pin * 1.25 + out * pout) / 1_000_000
 
     def _account(self, model: str, usage: Any) -> float:
-        cost = self._price(model, usage)
+        # a replay answers from the cassette: tokens are counted, but nothing is spent
+        cost = 0.0 if self.mode == "replay" else self._price(model, usage)
         self.usage.calls += 1
         self.usage.input_tokens += getattr(usage, "input_tokens", 0) or 0
         self.usage.output_tokens += getattr(usage, "output_tokens", 0) or 0

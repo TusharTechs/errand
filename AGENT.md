@@ -34,7 +34,7 @@ approve, and a morning report.
 | Role | Default | What it sees | What it can do |
 | --- | --- | --- | --- |
 | Reader | `claude-haiku-5-5` | one untrusted document, plus code findings | return a fixed JSON schema; no tools |
-| Navigator | `claude-haiku-5-5` (Sonnet/Opus 5.5 configurable) | owner's errand + sanitized pages in UNTRUSTED fences | propose 8 tools; every proposal goes through the policy engine |
+| Navigator | `claude-haiku-5-5` (Sonnet/Opus 5.5 configurable) | owner's errand + sanitized pages in UNTRUSTED fences | propose 9 tools; every proposal goes through the policy engine |
 | Auditor | `claude-haiku-5-5` | owner's goal + one proposed write. **Never page text.** | allow or deny that write |
 
 OpenAI preset (`ERRAND_PROVIDER=openai`): navigator `gpt-6.2-sol`, reader and auditor `gpt-6-luna`,

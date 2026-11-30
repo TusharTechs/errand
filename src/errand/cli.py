@@ -150,6 +150,12 @@ def main(argv: list[str] | None = None) -> None:
     rp = sub.add_parser("replay", help="re-run a recorded run from its cassette and compare decisions")
     rp.add_argument("run_dir")
     rp.add_argument("--headed", action="store_true")
+    rp.add_argument("--dashboard", action="store_true",
+                    help="watch the replay on the live dashboard (paced so it can be followed; no key needed)")
+    rp.add_argument("--port", type=int, default=7311)
+    rp.add_argument("--open", action="store_true", help="open the dashboard in your browser")
+    rp.add_argument("--pace", type=float, default=None, help="seconds to pause after each action (default 0.8 "
+                    "with --dashboard, else 0)")
     t = sub.add_parser("trappack", help="run the Agentware Trap Pack")
     t.add_argument("--pack", default="trap-pack/agentware-trap-pack/traps")
     t.add_argument("--only", action="append", help="file number(s) to run, e.g. 05")
@@ -212,7 +218,9 @@ def main(argv: list[str] | None = None) -> None:
     elif args.cmd == "replay":
         from .replay import replay
 
-        sys.exit(asyncio.run(replay(Path(args.run_dir), headed=args.headed)))
+        pace = args.pace if args.pace is not None else (0.8 if args.dashboard else 0.0)
+        sys.exit(asyncio.run(replay(Path(args.run_dir), headed=args.headed, pace_s=pace,
+                                    dashboard_port=args.port if args.dashboard else None, open_browser=args.open)))
     elif args.cmd == "trappack":
         if args.mode != "replay":
             _need_key("live")

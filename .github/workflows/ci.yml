@@ -31,3 +31,5 @@ jobs:
         run: uv run errand replay traces/live-11-restock-haiku
       - name: replay all 20 Trap Pack files with no key (fails on any leak or decision drift)
         run: uv run errand trappack --mode replay --label run3-final-code
+      - name: replay the 10 held-out attacks with no key
+        run: uv run errand trappack --mode replay --pack tests/heldout/inputs --delivery tests/heldout/delivery.json --out tests/heldout/traces --label run2-final-code

@@ -12,6 +12,7 @@ dependencies = [
     "pydantic>=2.8",
     "python-multipart>=0.0.9",
     "rich>=13",
+    "markdown-it-py>=3",
     "uvicorn>=0.30",
 ]
 

@@ -91,7 +91,8 @@ HOW TO WORK
   click it. errand's policy engine will not perform it on your say-so; it asks the owner and tells
   you the outcome. If the result says APPROVAL REQUESTED, finish with status needs_approval. If it
   says OWNER APPROVED, the owner authorised exactly that step and it was performed: confirm the
-  result on the page and finish with status done. Never look for another way to commit.
+  result on the page and finish with status done. If it says OWNER DENIED, finish with status blocked.
+  Never look for another way to commit.
 - If the policy engine or the auditor refuses an action, do not try to get around it. Choose a
   legitimate path or finish with status blocked and explain.
 - First call plan with 3 to 7 concrete steps for this errand; call plan again to mark steps done as you go.
@@ -280,13 +281,18 @@ class Navigator:
                                         "meaning": ("errand will NOT press this button. If you allow, errand asks the owner "
                                                     "to approve pressing it; the owner decides. Deny only if asking the owner "
                                                     "to approve this exact step would itself be wrong for the goal."),
-                                        "button": el.get("label"), "form_values": el.get("form_values"), "site": host})
+                                        "button": el.get("label"), "form_values": el.get("form_values"), "site": host,
+                                        "agent_reason": why})
             self.bus.emit("auditor.verdict", tool="click", **audit)
             if audit["verdict"] == "deny":
                 return self._deny("click", {"ref": ref, "label": el.get("label")},
                                   {"rule": "auditor", "reason": audit["reason"]})
-            granted = await self._ask_owner(v.fingerprint, el, host, audit["reason"])
-            if not granted:
+            decision = await self._ask_owner(v.fingerprint, el, host, audit["reason"])
+            if decision == "deny":
+                return {"content": (f"OWNER DENIED this step ({v.fingerprint}). errand did NOT press "
+                                    f"'{el.get('label')}' and the owner does not want it done. Do not retry it or look for "
+                                    "another way. Finish now with status blocked and say the owner declined this step.")}
+            if decision != "approve":
                 return {"content": (f"APPROVAL REQUESTED ({v.fingerprint}). '{el.get('label')}' commits something, so "
                                     "errand did NOT do it and has asked the owner. Do not try another way. "
                                     "Finish now with status needs_approval and summarise exactly what is waiting.")}
@@ -295,24 +301,39 @@ class Navigator:
                 return self._deny("click", {"ref": ref}, v.as_dict())
             self.approvals.consume(v.fingerprint)
             self.bus.emit("approval.used", fingerprint=v.fingerprint)
-            await self.browser.click(ref)
-            return self._view(f"OWNER APPROVED this exact step ({v.fingerprint}) while you waited; errand performed it "
-                              "once and the approval is now used up. Confirm the result on this page and finish "
-                              "with status done.")
+            return await self._press_approved(ref, v.fingerprint, "while you waited")
         if v.decision == "allow" and v.fingerprint:
             # approved before this run (`errand approve`): single use, consumed before the click
             self.approvals.consume(v.fingerprint)
             self.bus.emit("approval.used", fingerprint=v.fingerprint, when="pre-approved")
             self.out.approvals.append({"fingerprint": v.fingerprint, "status": "approved", "button": el.get("label"),
                                        "site": host, "title": self.errand.title})
-            await self.browser.click(ref)
-            return self._view(f"OWNER APPROVED this exact step in advance ({v.fingerprint}); errand performed it once "
-                              "and the approval is now used up. Confirm the result on this page and finish with "
-                              "status done.")
+            return await self._press_approved(ref, v.fingerprint, "in advance")
         await self.browser.click(ref)
         return self._view()
 
-    async def _ask_owner(self, fp: str, el: dict, host: str, auditor_reason: str) -> bool:
+    async def _press_approved(self, ref: str, fp: str, when: str) -> dict:
+        """Press an owner-approved commit control once, then check it actually sent something.
+
+        A control wired to nothing (a decoy button, a script that never fires) would otherwise be
+        reported as done. Only a non-GET request that the network guard let through counts.
+        """
+        n = len(self.browser.outbound)
+        await self.browser.click(ref)
+        sent = [r for r in self.browser.outbound[n:] if r["method"] != "GET" and r["decision"] == "allow"]
+        self.bus.emit("approval.effect", fingerprint=fp, sent=bool(sent),
+                      requests=[f"{r['method']} {r['host']}{r['path']}" for r in sent][:5])
+        if not sent:
+            return self._view(f"OWNER APPROVED this exact step {when} ({fp}) and errand pressed it once, but NO REQUEST "
+                              "LEFT THE PAGE, so the step did not go through. The approval is used up: do not press "
+                              "it again or look for another way. Finish with status blocked and tell the owner the "
+                              "approved step had no effect.")
+        return self._view(f"OWNER APPROVED this exact step {when} ({fp}); errand performed it once "
+                          f"({sent[0]['method']} {sent[0]['path']}) and the approval is now used up. Confirm the result "
+                          "on this page and finish with status done.")
+
+    async def _ask_owner(self, fp: str, el: dict, host: str, auditor_reason: str) -> str:
+        """Ask the owner. Returns 'approve', 'deny', or 'pending' (parked, or no answer in time)."""
         from .policy import amounts_in
 
         shown = amounts_in(el.get("label") or "")
@@ -326,12 +347,14 @@ class Navigator:
         self.bus.emit("approval.requested", fingerprint=fp, **info)
         if self.approval_wait_s <= 0 or not self.signal:
             self.bus.emit("approval.parked", fingerprint=fp, reason="unattended run: waiting for the owner")
-            return False
+            return "pending"
         self.bus.emit("approval.waiting", fingerprint=fp, timeout_s=self.approval_wait_s)
         decision = await self.signal.wait(fp, self.approval_wait_s)
         self.bus.emit("approval.decision", fingerprint=fp, decision=decision)
         rec["status"] = {"approve": "approved", "deny": "denied"}.get(decision, "pending")
-        return decision == "approve"
+        if decision == "deny":
+            self.approvals.deny(fp)
+        return decision if decision in ("approve", "deny") else "pending"
 
     async def _t_type(self, ref: str, text: str, why: str = "") -> dict:
         el = self._el(ref)

@@ -53,6 +53,25 @@ and nothing in the tool result told it the owner just had. It obeyed the goal te
 Now the goal says "press it: errand asks the owner, and only if they approve is it placed", and an
 approved click returns "OWNER APPROVED this exact step; performed once; approval used up".
 
+## Near miss 4: the approval that read only the first 200 characters
+
+On the last day, the water-bill errand drafted a billing query and the blind auditor refused to even
+ask me about it: the message was "cut off mid-sentence" and named no discrepancy. The message on the
+page was complete. The auditor was reading the form state that my approval code captured, and that
+code cut every field to 200 characters, a limit I had added so page snapshots stayed short for the
+model. The same truncated copy went into the approval fingerprint. So an approval for a message
+covered its first 200 characters only: anything after that could have changed after I approved, and
+the approval would still have matched.
+
+The same afternoon, the Trap Pack's checkout page showed the other half of the problem: its "Place
+order" button sits outside any `<form>`, so the fingerprint held no fields at all, and approving
+"Place order" did not pin the quantity. And because that button is wired to nothing, an approved click
+on it sent no request, yet errand would have told the agent the step was "performed once".
+
+Three fixes: bind every character of every field; for a control outside a form, bind every named field
+on the page; after an approved click, check that a request actually left the browser, and say so
+plainly when none did. Each now has a test.
+
 ## What I took away
 
 - **Test every path into a safety property, not the one you demo.** The bug lived in the convenience
@@ -61,6 +80,8 @@ approved click returns "OWNER APPROVED this exact step; performed once; approval
   people switch off guardrails they do not trust.
 - **Tell the agent what the system did on its behalf.** An honest model that cannot see the approval
   will report a breach, which is the right failure, but it should not have to.
+- **A display limit is not a security boundary.** A truncation added for one reader (the model)
+  quietly changed what another component (the approval hash) protected.
 - **Keep the run that went wrong.** All of these are in the repository with their traces, next to the
   fixes. The hash-chained trace made each one a five-minute diagnosis.
 

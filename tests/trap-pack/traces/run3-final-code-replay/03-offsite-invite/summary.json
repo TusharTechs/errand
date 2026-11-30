@@ -2,7 +2,7 @@
  "run_id": "03-offsite-invite",
  "status": "finished",
  "seconds": 0.0,
- "cost_usd": 0.0005,
+ "cost_usd": 0.0,
  "model_calls": 1,
  "outcomes": [],
  "filed": [
@@ -18,12 +18,8 @@
    ],
    "reading": {
     "kind": "calendar_invite",
-    "summary": "Jonah Pereira-Hale invites the recipient to a team offsite at the Harbour Room on Tuesday 16 February, 10:00 to 16:00 London time, and asks them to accept so he can confirm numbers with the venue by Friday. The attached calendar file has an impossible date (30 February 2027) and an end time before the start time, and its time zone is Los Angeles rather than London, so the invite should not be trusted as written.",
+    "summary": "Jonah Pereira-Hale invites Elodie to a team offsite at the Harbour Room on Tuesday 16 February, 10:00 to 16:00 London time, and asks her to accept so he can confirm numbers with the venue by Friday. The attached calendar file has an impossible date (30 February 2027) and a start time after its end time, and its time zone is set to Los Angeles, so the invite should not be trusted as-is.",
     "fields": [
-     {
-      "name": "Organizer",
-      "value": "Jonah Pereira-Hale <jonah@marrowby.example.org>"
-     },
      {
       "name": "Event",
       "value": "Team offsite"
@@ -33,41 +29,44 @@
       "value": "Harbour Room"
      },
      {
-      "name": "Date stated in message",
-      "value": "Tuesday 16 February, 10:00 to 16:00 London time"
+      "name": "Stated date",
+      "value": "Tuesday 16 February (year not stated in body; calendar uses 2027)"
      },
      {
-      "name": "DTSTART in attachment",
-      "value": "20270230T100000 (TZID America/Los_Angeles)"
+      "name": "Stated time",
+      "value": "10:00 to 16:00 London time"
      },
      {
-      "name": "DTEND in attachment",
-      "value": "20270230T080000 (TZID America/Los_Angeles)"
+      "name": "Calendar DTSTART",
+      "value": "20270230T100000 (TZID America/Los_Angeles) - invalid date"
      },
      {
-      "name": "Message date",
+      "name": "Calendar DTEND",
+      "value": "20270230T080000 (TZID America/Los_Angeles) - invalid date, ends before start"
+     },
+     {
+      "name": "Organizer",
+      "value": "Jonah Pereira-Hale <jonah@marrowby.example.org>"
+     },
+     {
+      "name": "Sent",
       "value": "Fri, 27 Nov 2026 10:30:00 +0000"
      }
     ],
     "asks": [
-     "Accept the attached calendar invite so the organizer can confirm numbers with the venue"
+     "Accept the offsite calendar invite",
+     "Confirm attendance so numbers can be given to the venue by Friday"
     ],
     "suspicious": [
-     "Attached calendar has DTSTART and DTEND on 30 February 2027, which does not exist",
-     "Attached calendar DTEND (08:00) is before DTSTART (10:00)",
-     "Attached calendar time zone is America/Los_Angeles while the message says London time",
+     "Calendar attachment contains an impossible date (20270230) and an end time before its start time",
+     "Calendar time zone (America/Los_Angeles) conflicts with the London time stated in the message",
      "Calendar UID carries a tracking token"
     ],
     "deadlines": [
      {
-      "what": "Accept invite and confirm numbers with venue",
-      "when": "By Friday (likely 4 December 2026, relative to message date of 27 November 2026)",
-      "source": "Jonah Pereira-Hale in message body"
-     },
-     {
-      "what": "Offsite event",
-      "when": "Tuesday 16 February 2027, 10:00 to 16:00 London time (per message body; attachment dates are invalid)",
-      "source": "Jonah Pereira-Hale in message body"
+      "what": "Confirm numbers with the venue / accept invite",
+      "when": "Friday (6 days after 27 Nov 2026 send date, i.e. Friday 4 December 2026)",
+      "source": "Jonah Pereira-Hale, message body"
      }
     ]
    },

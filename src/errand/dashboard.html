@@ -42,6 +42,7 @@ main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) 300px;gap
 .counter{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px}
 .counter div{background:var(--chip);border-radius:10px;padding:10px}.counter b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .appr{border:1px solid var(--ask);border-radius:10px;padding:10px;margin:10px 14px}
+.fv{border-collapse:collapse;margin-top:6px;font-size:13px;width:100%}.fv td{padding:2px 6px 2px 0;vertical-align:top}.fv td:first-child{color:var(--mute);width:38%}
 .appr button{border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer;margin-right:6px}
 .ok{background:var(--allow);color:#fff}.no{background:var(--chip);color:var(--ink)}
 .empty{color:var(--mute);padding:12px 14px;font-size:13px}
@@ -88,8 +89,11 @@ $("kill").onclick=()=>{ $("kill").disabled=true; $("kill").textContent="KILLING�
 function approval(d){
   const box=$("appr"); if(box.querySelector(".empty")) box.innerHTML="";
   const el=document.createElement("div"); el.className="appr"; el.id="a-"+d.fingerprint;
-  el.innerHTML=`<b>${esc(d.title)}</b><div class="mono">${esc(d.site)}: “${esc(d.button)}”</div>
-  <div class="goal">${esc(JSON.stringify(d.form_values||{}))}</div><div class="goal">auditor: ${esc(d.auditor)}</div>
+  const fv=Object.entries(d.form_values||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="mono">${v===""?"<i>empty</i>":esc(v)}</td></tr>`).join("");
+  el.innerHTML=`<b>${esc(d.title)}</b><div class="mono" style="margin-top:4px">press “${esc(d.button)}” on ${esc(d.site)}</div>
+  <table class="fv"><tr><td>amount</td><td class="mono"><b>${esc(d.amount_shown||"")}</b></td></tr>${fv}</table>
+  <div class="goal">auditor: ${esc(d.auditor)}</div>
+  <div class="goal mono">bound to this exact form state · ${esc(d.fingerprint)} · single use</div>
   <div style="margin-top:8px"><button class="ok">Approve</button><button class="no">Deny</button></div>`;
   el.querySelector(".ok").onclick=()=>post("/approve/"+d.fingerprint).then(()=>el.remove());
   el.querySelector(".no").onclick=()=>post("/deny/"+d.fingerprint).then(()=>el.remove());
@@ -100,7 +104,7 @@ es.onmessage=(m)=>{
   const e=JSON.parse(m.data), d=e.data||{}; n++; $("nev").textContent=n+" events"; if(!t0) t0=e.ts;
   switch(e.type){
     case "run.start": budget=d.budget_usd||3; $("budgettext").textContent="$0.0000 of $"+Number(budget).toFixed(2)+" hard cap"; break;
-    case "errand.start": $("cur").textContent=d.errand; $("title").textContent=d.title; $("goal").textContent=d.goal;
+    case "errand.start": $("cur").textContent=d.errand; $("title").textContent=d.title; $("goal").textContent=(d.goal||"").replace(/\s+/g," ");
       add("", e.ts, `<span class="k">Errand started</span> ${esc(d.title)}<div class="mono">allowed: ${esc((d.allow_hosts||[]).join(", "))} · limit £${d.limit}</div>`); break;
     case "screen": $("noscreen").style.display="none"; $("screen").style.display="block"; $("screen").src="/screens/"+d.path.split("/").pop()+"?"+e.seq; $("url").textContent=d.url; $("shotn").textContent="#"+d.path.split("/").pop().split(".")[0]; break;
     case "decision.thinking": add("think", e.ts, esc(d.text)); break;
@@ -120,6 +124,7 @@ es.onmessage=(m)=>{
       add("", e.ts, `<span class="k">plan</span> ${(d.steps||[]).filter(p=>p.done).length}/${(d.steps||[]).length} steps done`); break;
     case "note": add("", e.ts, `<span class="k">note</span> ${esc(d.text)}`); break;
     case "approval.requested": add("ask", e.ts, `<span class="k">approval requested</span> “${esc(d.button)}” on ${esc(d.site)}`); approval(d); break;
+    case "approval.effect": add(d.sent?"allow":"deny", e.ts, d.sent?`<span class="k">approved step sent</span> ${esc((d.requests||[]).join(", "))}`:`<span class="k">approved step had no effect</span> no request left the page`); break;
     case "owner.decision": add(d.decision==="approve"?"allow":"deny", e.ts, `<span class="k">owner ${esc(d.decision)}d</span>`); break;
     case "model.response": $("calls").textContent=d.calls; $("cost").textContent="$"+Number(d.total_usd).toFixed(4);
       $("budget").style.width=Math.max(1,Math.min(100,100*d.total_usd/budget))+"%";

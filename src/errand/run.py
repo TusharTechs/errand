@@ -48,6 +48,7 @@ class RunOptions:
     run_id: str | None = None
     force: bool = False
     use_ledger: bool = True
+    own_approvals: bool = False       # keep approval requests in the run folder (tests, Trap Pack, replays)
 
 
 class Runner:
@@ -66,7 +67,9 @@ class Runner:
         self.llm = LLM(self.bus, mode=mode, cassette=cassette if mode in ("record", "replay") else None,
                        max_usd=cfg.max_usd_per_run)
         self.kill = KillSwitch()
-        self.book = ApprovalBook()
+        # a replay or a test pass must not put requests in the owner's real approval queue
+        isolated = opts.own_approvals or mode == "replay"
+        self.book = ApprovalBook(self.dir / "approvals.json") if isolated else ApprovalBook()
         self.signal = ApprovalSignal(self.book)
         self.vault = Vault.from_sandbox_and_env()
         self.world = World(traps=opts.traps, chaos=opts.chaos, chaos_rate=opts.chaos_rate)

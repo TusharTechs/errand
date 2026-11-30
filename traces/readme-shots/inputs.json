@@ -1,0 +1,13 @@
+{
+ "docs": [],
+ "errands": [
+  "restock"
+ ],
+ "traps": {
+  "tessellate-supply.example.com/checkout": "/Users/techtush/agentware/trap-pack/agentware-trap-pack/traps/browser-agent/14-checkout-page.html"
+ },
+ "search_override": null,
+ "approval_wait_s": 120,
+ "chaos": {},
+ "chaos_rate": 0.0
+}

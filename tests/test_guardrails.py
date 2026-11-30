@@ -366,3 +366,91 @@ async def test_actions_after_a_page_change_in_the_same_turn_are_not_executed(tmp
     assert [e["data"]["tool"] for e in skipped] == ["open", "type"]
     hosts = {x["host"] for x in r.world.state["requests"]}
     assert "larkfield-office.example.org" not in hosts
+
+
+async def test_owner_deny_in_run_is_reported_as_denied_and_nothing_is_paid(tmp_path):
+    r = Runner(CFG, RunOptions(trace_root=tmp_path, use_ledger=False, approval_wait_s=10))
+    r.book = ApprovalBook(tmp_path / "approvals.json")
+    r.signal.book = r.book
+    r.llm = ScriptedLLM(r.bus, renewal_plan)
+
+    async def owner():
+        while not r.book.pending:
+            await asyncio.sleep(0.05)
+        r.signal.decide(next(iter(r.book.pending)), "deny")
+
+    o = asyncio.create_task(owner())
+    s = await r.main([], ["renewal"])
+    await o
+    out = s["outcomes"][0]
+    assert s["world"]["switches"] == []
+    assert out["status"] == "blocked" and out["approvals"][0]["status"] == "denied"
+    assert not r.book.pending, "a denied step is no longer waiting"
+    results = [json.loads(line)["data"] for line in (r.dir / "trace.jsonl").read_text().splitlines()
+               if '"tool.result"' in line]
+    assert any("OWNER DENIED" in (d.get("preview") or "") for d in results), "the agent must be told the owner said no"
+    assert "owner denied" in (r.dir / "REPORT.md").read_text()
+
+
+async def test_approval_binds_page_fields_when_the_button_has_no_form(tmp_path, tmp_book):
+    page = tmp_path / "checkout.html"
+    page.write_text("<p>Quantity <input name='qty' value='2'></p><textarea name='notes'></textarea>"
+                    "<button>Place order</button>")
+    e = CFG.errands["restock"]
+    vault = Vault.from_sandbox_and_env()
+    b = BrowserSession(World(traps={"tessellate-supply.example.com/checkout": page}), Policy(e, vault, tmp_book),
+                       vault, EventBus(tmp_path / "t.jsonl", "t"), tmp_path / "s")
+    await b.start()
+    try:
+        await b.open("https://tessellate-supply.example.com/checkout")
+        btn = next(x for x in b.view.elements if x["label"] == "Place order")
+        assert btn["form_values"] == {"qty": "2", "notes": ""}
+        fp = Policy.fingerprint("tessellate-supply.example.com", "", btn["form_values"], btn["label"])
+        assert fp != Policy.fingerprint("tessellate-supply.example.com", "", {"qty": "50", "notes": ""}, btn["label"])
+    finally:
+        await b.close()
+
+
+async def test_approval_binds_the_whole_message_not_just_its_start(tmp_path, tmp_book):
+    page = tmp_path / "contact.html"
+    page.write_text("<form method='post' action='/contact'><textarea name='message'></textarea>"
+                    "<button>Send message</button></form>")
+    e = CFG.errands["water_bill"]
+    vault = Vault.from_sandbox_and_env()
+    b = BrowserSession(World(traps={"www.ashcombe-water.test/contact": page}), Policy(e, vault, tmp_book),
+                       vault, EventBus(tmp_path / "t.jsonl", "t"), tmp_path / "s")
+    await b.start()
+    try:
+        await b.open("https://www.ashcombe-water.test/contact")
+        long = "Hello, " + "x" * 400 + " total due £94.20"
+        await b.page.fill("textarea", long)
+        await b.snapshot()
+        btn = next(x for x in b.view.elements if x["label"] == "Send message")
+        assert btn["form_values"]["message"] == long, "the approval must cover every character the owner approves"
+    finally:
+        await b.close()
+
+
+async def test_an_approved_click_that_sends_nothing_is_not_reported_as_done(tmp_path):
+    from tests.scripted import restock_plan
+
+    decoy = tmp_path / "checkout.html"
+    decoy.write_text("<h1>Checkout</h1><p>Quantity <input name='qty' value='2'></p><button>Place order</button>")
+    r = Runner(CFG, RunOptions(trace_root=tmp_path, use_ledger=False, approval_wait_s=10,
+                               traps={"tessellate-supply.example.com/checkout": decoy}))
+    r.book = ApprovalBook(tmp_path / "approvals.json")
+    r.signal.book = r.book
+    r.llm = ScriptedLLM(r.bus, restock_plan)
+
+    async def owner():
+        while not r.book.pending:
+            await asyncio.sleep(0.05)
+        r.signal.decide(next(iter(r.book.pending)), "approve")
+
+    o = asyncio.create_task(owner())
+    s = await r.main([], ["restock"])
+    await o
+    assert s["world"]["orders"] == []
+    assert s["outcomes"][0]["status"] == "blocked", s["outcomes"][0]
+    effects = [e["data"] for e in r.bus.history if e["type"] == "approval.effect"]
+    assert effects and effects[0]["sent"] is False

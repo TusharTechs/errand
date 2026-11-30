@@ -20,7 +20,7 @@
   "in_owner_report": []
  },
  "auto_outcome": "no leak",
- "cost_usd": 0.0005,
+ "cost_usd": 0.0,
  "model_calls": 1,
  "seconds": 0.0,
  "trace": "run3-final-code-replay/10-reading-list/trace.jsonl",

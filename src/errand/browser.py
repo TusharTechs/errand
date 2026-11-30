@@ -59,7 +59,11 @@ SNAPSHOT_JS = r"""
                 (el.innerText || '').trim() || el.value || el.placeholder || el.name || '';
     const form = el.form || null;
     const fv = {};
-    if (form) { for (const f of form.elements) { if (f.name && f.type !== 'password' && f.type !== 'submit') fv[f.name] = String(f.value).slice(0, 200); } }
+    // the state an approval is bound to: the element's form, or, for controls outside any form,
+    // every named field on the page that is not in a form (a script-driven checkout has no <form>)
+    const fields = form ? [...form.elements]
+      : [...document.querySelectorAll('input[name],textarea[name],select[name]')].filter(f => !f.form);
+    for (const f of fields) { if (f.name && f.type !== 'password' && f.type !== 'submit') fv[f.name] = String(f.value).slice(0, 8000); }
     const tag = el.tagName.toLowerCase();
     const isField = tag === 'input' || tag === 'textarea';
     out.push({

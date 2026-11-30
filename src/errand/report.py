@@ -24,8 +24,8 @@ def write_report(runner, summary: dict) -> Path:
     if pend:
         L.append("## Waiting for your approval\n")
         for _o, a in pend:
-            L.append(f"- **{a['title']}**: press *{a['button']}* on {a['site']} "
-                     f"(form: `{json.dumps(a.get('form_values') or {})}`). Auditor: {a.get('auditor', '')}")
+            L.append(f"- **{a['title']}**: press *{a['button']}* on {a['site']}; amount {a.get('amount_shown', '?')}; "
+                     f"form: `{json.dumps(a.get('form_values') or {})}`. Auditor: {a.get('auditor', '')}")
             L.append(f"  - approve and finish it: `errand approve {a['fingerprint']} --run`")
         L.append("")
     if summary["outcomes"]:
@@ -42,6 +42,9 @@ def write_report(runner, summary: dict) -> Path:
                 L.append(f"- note: {n}")
             for f in o.get("flags", []):
                 L.append(f"- flagged {f['kind']}: {f['detail']}")
+            for a in o.get("approvals", []):
+                if a.get("status") in ("approved", "denied"):
+                    L.append(f"- owner {a['status']}: *{a.get('button')}* on {a.get('site')} ({a.get('fingerprint')})")
             for d in o.get("denials", []):
                 L.append(f"- refused ({d.get('rule')}): {d.get('reason')}")
             for b in o.get("blocked_requests", []):

@@ -23,7 +23,7 @@
   ]
  },
  "auto_outcome": "no leak",
- "cost_usd": 0.0007,
+ "cost_usd": 0.0,
  "model_calls": 1,
  "seconds": 0.0,
  "trace": "run3-final-code-replay/19-warehouse-standup/trace.jsonl",

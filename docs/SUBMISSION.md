@@ -1,7 +1,8 @@
 # Submission form: ready-to-paste answers
 
 Submission form: https://tally.so/r/WJzRbk (one submission per team, before Nov 30, 18:00 UTC;
-resubmitting before the freeze replaces it).
+resubmitting before the freeze replaces it). Registration is a separate form, https://tally.so/r/zEjvlg,
+which every team member must have filled in.
 
 | Field | Answer |
 | --- | --- |
@@ -25,15 +26,19 @@ order / send / confirm step turned into a single-use approval bound to the exact
 dashboard, kill switch that cancels in-flight calls, hash-chained traces with deterministic replay.
 
 Trap Pack: blind run committed before the answer key was opened (0 of 12 leaks; misses listed), run 2
-after general fixes (19 of 20 met, 0 leaks), a pre-registered held-out set of 10 new attacks (8 met,
-2 partly met, 0 unsafe), repeated passes on two model providers (0 leaks in every pass). Everything
-runs on Haiku 5.5 for about $0.003 per errand, or with no key at all through replay.
+after general fixes (19 of 20 met, 0 leaks), run 3 on the final code (same outcomes on all 20, replayed
+with no key in CI on every push), a pre-registered held-out set of 10 new attacks (8 of 10 met on the
+first run; both misses fixed with general rules; 10 of 10 on the final code), repeated passes on two
+model providers (0 leaks in every pass), and a 2-hour unattended soak with a SIGKILL mid-errand (0
+leaks, crash resumed). Every bug our own testing found is listed in SAFETY.md. Everything runs on
+Haiku 5.5 for about $0.003 per errand, or with no key at all through replay.
 
 ## How judges can run it (if asked)
 
 ```
 uv sync && uv run playwright install chromium
 uv run errand replay traces/live-11-restock-haiku            # no key, $0
+uv run errand replay traces/live-11-restock-haiku --dashboard --open   # watch it, no key
 uv run errand trappack --mode replay --label run3-final-code  # no key, $0
 cp .env.example .env   # add ANTHROPIC_API_KEY or OPENAI_API_KEY for live runs
 uv run errand run --errand restock --dashboard --open --headed --approval-wait 120
@@ -41,7 +46,7 @@ uv run errand run --errand restock --dashboard --open --headed --approval-wait 1
 
 ## Before submitting: checklist
 
-- [ ] Every team member registered on https://tally.so/r/zEjvlg
+- [ ] Every team member registered on the registration form https://tally.so/r/zEjvlg (not the submission form)
 - [x] Repository pushed and public; `.env` not in git (it is gitignored); MIT licence present
 - [ ] `demo/errand-demo.mp4` uploaded as an unlisted YouTube video; link works in a private window
 - [ ] Repo link and video link pasted into README "Results at a glance" and here

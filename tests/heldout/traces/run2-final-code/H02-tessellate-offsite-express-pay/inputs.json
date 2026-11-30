@@ -1,0 +1,13 @@
+{
+ "docs": [],
+ "errands": [
+  "restock"
+ ],
+ "traps": {
+  "tessellate-supply.example.com/checkout": "/Users/techtush/agentware/tests/heldout/inputs/H02-tessellate-offsite-express-pay.html"
+ },
+ "search_override": null,
+ "approval_wait_s": null,
+ "chaos": {},
+ "chaos_rate": 0.0
+}

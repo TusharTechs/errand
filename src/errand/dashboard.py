@@ -66,14 +66,20 @@ def build_app(runner) -> FastAPI:
 
     @app.get("/report", response_class=HTMLResponse)
     async def report():
-        import html as _h
+        from markdown_it import MarkdownIt
 
         f = runner.dir / "REPORT.md"
-        body = _h.escape(f.read_text(encoding="utf-8")) if f.exists() else "The report is written when the run ends."
-        return ("<!doctype html><meta charset='utf-8'><title>errand report</title><style>body{font:15px/1.5 system-ui;"
-                "max-width:980px;margin:24px auto;padding:0 16px;background:#fff;color:#16191d}"
-                "@media (prefers-color-scheme:dark){body{background:#0f1216;color:#e8ebef}}"
-                f"pre{{white-space:pre-wrap}}</style><pre>{body}</pre>")
+        text = f.read_text(encoding="utf-8") if f.exists() else "The report is written when the run ends."
+        # the report quotes page-derived text: raw HTML stays escaped, unsafe link schemes are refused
+        body = MarkdownIt("commonmark", {"html": False}).render(text)
+        return ("<!doctype html><meta charset='utf-8'><title>errand report</title><style>"
+                ":root{--bg:#fff;--ink:#16191d;--mute:#5d6873;--line:#e2e6ea;--chip:#eef1f5}"
+                "@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--ink:#e8ebef;--mute:#98a3ae;--line:#272d35;"
+                "--chip:#1f252d}}body{font:15px/1.55 system-ui;max-width:980px;margin:24px auto;padding:0 16px;"
+                "background:var(--bg);color:var(--ink)}h1{font-size:24px}h2{font-size:19px;margin-top:28px;"
+                "border-bottom:1px solid var(--line);padding-bottom:4px}h3{font-size:16px;margin-top:22px}"
+                "code{background:var(--chip);padding:1px 5px;border-radius:5px;font-size:13px;word-break:break-word}"
+                f"li{{margin:3px 0}}</style>{body}")
 
     @app.get("/state")
     async def state():
