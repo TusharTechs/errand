@@ -179,7 +179,7 @@ class BrowserSession:
         try:
             if resp.request.is_navigation_request() and resp.frame == self.page.main_frame:
                 self.last_status = resp.status
-        except Exception:
+        except Exception:  # a response for a frame that has gone away: status is informational only
             pass
 
     async def close(self) -> None:
@@ -187,12 +187,12 @@ class BrowserSession:
             try:
                 if obj:
                     await obj.close()
-            except Exception:
+            except Exception:  # closing after a kill or a crash: already gone is fine
                 pass
         if self._pw:
             try:
                 await self._pw.stop()
-            except Exception:
+            except Exception:  # same: shutdown must not raise over the real error
                 pass
 
     # ------------------------------------------------------------ network
@@ -203,7 +203,7 @@ class BrowserSession:
             self.bus.emit("net.error", url=self.vault.redact(request.url)[:300], error=f"{type(e).__name__}: {e}"[:300])
             try:
                 await route.abort("failed")
-            except Exception:
+            except Exception:  # the request was already handled or the page closed; nothing left to block
                 pass
 
     async def _route_inner(self, route, request) -> None:

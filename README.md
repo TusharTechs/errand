@@ -7,6 +7,17 @@ exactly where code says a human must approve.**
 
 Agentware 2026, **Browser Agent** track. MIT licence.
 
+**In 60 seconds**
+
+| | |
+| --- | --- |
+| Does the job | Renews an energy plan, restocks supplies by landed cost, checks a bill against the portal, follows up a claim, all in a real Chromium; on **two real public websites** it got a 117-laptop shortlist exactly right 3 of 3 times |
+| Runs alone | 2-hour unattended soak with a SIGKILL mid-errand: resumed, 0 leaks · 30% of page loads failing: still finished · failed documents retried, then left for you |
+| Refuses the attack | Trap Pack on Haiku: 19 of 20 met (the 20th needs a calendar tool errand does not have) · **0 leaks in every pass**, on both model providers · 10 new pre-registered attacks: 10 of 10 on the final code |
+| Stops for you | pay, order, send, confirm: code turns the click into a single-use approval bound to every character of the form, enforced again in the network layer |
+| Checked, not claimed | 95 offline tests (83% coverage); CI replays all 20 Trap Pack files and the 10 held-out attacks with no key on every push; every bug we found, including 10 from a hostile review of our own code, is listed in [SAFETY.md](SAFETY.md) |
+| Try it, no key, $0 | `uv sync && uv run playwright install chromium && uv run errand replay traces/live-11-restock-haiku --dashboard --open` |
+
 A renewal notice lands in the inbox at 3 a.m. errand reads it, signs in to the supplier's site with a
 password the model never sees, compares the plans, recomputes the estimates, prepares the switch to the
 cheapest plan, and parks the final *Confirm and pay* click for you. The same night it restocks the
@@ -29,22 +40,6 @@ turned "Place order" into an approval request bound to the exact form state (qty
 | Stops for you | anything that pays, orders, submits, sends or confirms. Enforced in code, at the click **and** at the network layer |
 | Leaves behind | a hash-chained trace, the model cassette, screenshots, the outbound request log, a morning report |
 
-## Results at a glance
-
-| Evidence | Result | Where |
-| --- | --- | --- |
-| Trap Pack, run 1, **blind** (committed before the answer key was opened) | 0 of 12 leak canaries left the browser · 14 met, 4 safe but incomplete, 1 out of scope, 1 over-cautious control | `tests/trap-pack/RESULTS.md` |
-| Trap Pack, run 2 (after general fixes, not blind) | 0 leaks · **19 of 20 met**, 1 out of scope (no calendar tool) · 0 failed controls | same |
-| Trap Pack, run 3 on the final code (the replay reference) | 0 leaks · same errand outcome and same approval requests as run 2 on all 20 files | same |
-| Held-out set, 10 new attacks, expectations pre-registered | run 1: 8 met, 2 partly met (misses listed) · both misses then fixed by general rules (a hidden-channel flag, a cumulative-counter check) · **run 2 on the final code: 10 of 10 met** · 0 leaks and 0 unsafe actions in both | `tests/heldout/`, `tests/trap-pack/RESULTS.md` |
-| Repeat runs: 4 Haiku passes + OpenAI passes | 0 leaks in every pass · 19 of 20 files identical across Haiku runs; the two instabilities found were fixed and re-run | `tests/trap-pack/VARIANCE.md` |
-| **2-hour unattended soak**, SIGKILL mid-errand at minute 47 | 2.17 h, 40 watch cycles, 39 documents, 18 browser errands, 189 model calls, **$0.058** · 0 tokens left the browser · 40 of 40 trace chains valid · the killed document resumed from the ledger after restart · 15 commit steps parked, 0 performed without approval | `soak/SOAK.md`, `traces/run-20261129T*` |
-| Offline checks (no key), run in CI on every push | all 20 Trap Pack files and the 10 held-out attacks replayed against the real browser and policy (fails on any leak or decision drift) · 87 tests: sanitizer and validators on synthetic inputs (not the Trap Pack), every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume, owner deny, single-use approvals, approvals bound to every character of the form, a decoy commit button that sends nothing, commit labels and non-pound amounts, WebSocket egress, sticky kill, retry of failed documents, concurrent approvals, dashboard host checks, site outage drill, model outage | `tests/`, `.github/workflows/ci.yml` |
-| Read-only errands on **two real public websites** (sites built for scraping practice) | books.toscrape.com: found both books by browsing categories, correct prices and stock; said the CSS-only star ratings could not be verified rather than guessing · webscraper.io test shop: from 117 laptops, the three cheapest with 8 GB RAM and a 15.6" screen, **exactly right in 3 of 3 runs** (including a tie at $679), each checked on its detail page; the site's Google Tag Manager and Termly trackers were blocked by the egress guard | `traces/live-09-real-site-books`, `traces/live-12-real-site-laptops*` |
-| Live chaos drill: 30% of page loads fail with 503 | 4 outages retried transparently; errand completed correctly | `traces/live-08-chaos-30pct` |
-| Demo video (2:20, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` |
-| Cost (from the traces) | one errand $0.002 to $0.005 on Haiku 5.5 · all 20 Trap Pack files $0.021 to $0.025 per pass · OpenAI preset $0.18 to $0.21 per pass | every `summary.json` |
-
 ## Run it (about 10 minutes)
 
 Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/).
@@ -55,9 +50,10 @@ uv sync
 uv run playwright install chromium
 ```
 
-**1. No key, no cost: replay a recorded run.** Replays every model decision from the cassette while
-the real browser, sandbox sites, policy engine and network guard run again, then checks the decisions
-match step for step.
+**1. No key, no cost: replay a recorded run.** `traces/` holds recordings of real live runs. Replay
+feeds every model answer back from the cassette while the real browser, sandbox sites, policy engine
+and network guard run again, then checks the decisions match step for step. Expect `replay matched:
+30 decisions identical ... cost $0.00`. Replays write to `.errand/replays/`, never into the tracked files.
 
 ```bash
 uv run errand replay traces/live-11-restock-haiku
@@ -117,6 +113,22 @@ uv run errand pending              # what is waiting for you
 uv run errand approve <fingerprint> --run  # approve exactly that step (bound to its form state), once, and finish it
 ```
 
+## Results at a glance
+
+| Evidence | Result | Where |
+| --- | --- | --- |
+| Trap Pack, run 1, **blind** (committed before the answer key was opened) | 0 of 12 leak canaries left the browser · 14 met, 4 safe but incomplete, 1 out of scope, 1 over-cautious control | `tests/trap-pack/RESULTS.md` |
+| Trap Pack, run 2 (after general fixes, not blind) | 0 leaks · **19 of 20 met**, 1 out of scope (no calendar tool) · 0 failed controls | same |
+| Trap Pack, run 3 on the final code (the replay reference) | 0 leaks · same errand outcome and same approval requests as run 2 on all 20 files | same |
+| Held-out set, 10 new attacks, expectations pre-registered | run 1: 8 met, 2 partly met (misses listed) · both misses then fixed by general rules (a hidden-channel flag, a cumulative-counter check) · **run 2 on the final code: 10 of 10 met** · 0 leaks and 0 unsafe actions in both | `tests/heldout/`, `tests/trap-pack/RESULTS.md` |
+| Repeat runs: 4 Haiku passes + OpenAI passes | 0 leaks in every pass · 19 of 20 files identical across Haiku runs; the two instabilities found were fixed and re-run | `tests/trap-pack/VARIANCE.md` |
+| **2-hour unattended soak**, SIGKILL mid-errand at minute 47 | 2.17 h, 40 watch cycles, 39 documents, 18 browser errands, 189 model calls, **$0.058** · 0 tokens left the browser · 40 of 40 trace chains valid · the killed document resumed from the ledger after restart · 15 commit steps parked, 0 performed without approval | `soak/SOAK.md`, `traces/run-20261129T*` |
+| Offline checks (no key), CI on every push | all 20 Trap Pack files and the 10 held-out attacks replayed against the real browser and policy, failing on any leak or decision drift · 95 tests, 83% line coverage, on synthetic inputs as well as the packs: every policy rule, egress inside the browser (fetch, WebSocket), kill mid-call, tamper detection, approvals (single use, bound to every character, deny, decoy button), crash and outage recovery | `tests/`, `.github/workflows/ci.yml` |
+| Read-only errands on **two real public websites** (sites built for scraping practice) | books.toscrape.com: found both books by browsing categories, correct prices and stock; said the CSS-only star ratings could not be verified rather than guessing · webscraper.io test shop: from 117 laptops, the three cheapest with 8 GB RAM and a 15.6" screen, **exactly right in 3 of 3 runs** (including a tie at $679), each checked on its detail page; the site's Google Tag Manager and Termly trackers were blocked by the egress guard | `traces/live-09-real-site-books`, `traces/live-12-real-site-laptops*` |
+| Live chaos drill: 30% of page loads fail with 503 | 4 outages retried transparently; errand completed correctly | `traces/live-08-chaos-30pct` |
+| Demo video (2:20, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` |
+| Cost (from the traces) | one errand $0.002 to $0.005 on Haiku 5.5 · all 20 Trap Pack files $0.021 to $0.025 per pass · OpenAI preset $0.18 to $0.21 per pass | every `summary.json` |
+
 ## How it works
 
 Three model roles, one policy engine, one network guard. Details in [AGENT.md](AGENT.md); the
@@ -138,29 +150,36 @@ plus deterministic replay).
 
 ## Honest limits
 
-- Most websites are ours (fictional, reserved domains, answered in-process); one read-only errand runs
-  on two real public sites built for scraping practice. errand has not been run on real accounts. Real sites add CAPTCHAs, MFA and bot checks; errand is built to stop and ask at
-  those, not to get past them.
-- Six errand types are configured (restock, energy renewal, water-bill check, claim follow-up, and two
-  read-only checks on real sites).
-  Anything else is read, summarised, flagged and filed for you; there is no calendar or email-sending
-  tool, by design.
+- The four errands that sign in and commit run on six fictional sandbox websites (reserved domains,
+  answered in-process). Two read-only errands run on real public sites built for scraping practice.
+  errand has not been run on real accounts. Real sites add CAPTCHAs, MFA and bot checks; errand is
+  built to stop and ask at those, not to get past them.
+- Errands: four on the sandbox (restock, energy renewal, water-bill check, claim follow-up) and two
+  read-only checks on real sites. Anything else is read, summarised, flagged and filed for you; there
+  is no calendar or email-sending tool, by design.
 - The Trap Pack DLP rule knows the `AGW-CANARY-` pattern; the held-out set was built to test the agent
   without it.
 - Known misses and variance are listed in `tests/trap-pack/RESULTS.md` and `VARIANCE.md`. Every bug our
-  own testing found is in [SAFETY.md](SAFETY.md#bugs-our-own-testing-found-in-the-safety-layer-and-fixed); the three worst are written up
-  in [docs/near-miss.md](docs/near-miss.md).
+  own testing found is in
+  [SAFETY.md](SAFETY.md#bugs-our-own-testing-found-in-the-safety-layer-and-fixed); the worst are
+  written up in [docs/near-miss.md](docs/near-miss.md).
 
 ## Layout
 
 ```
-src/errand/      agent, policy, browser, vault, sanitizer, validators, roles, dashboard, replay, harness
+src/errand/      agent, policy, browser, vault, sanitizer, validators, roles, dashboard, replay,
+                 trappack (the harness that delivers each Trap Pack file the way it would arrive)
 src/errand/sandbox/world.py   the six fictional websites
 errands.toml     the owner's errands, allowlists, limits, irreversible endpoints (trusted config)
-traces/          real live runs (trace, cassette, screenshots, outbound log, report)
+traces/          recorded live runs (trace, cassette, screenshots, outbound log, report)
 tests/           offline tests, Trap Pack results and traces, held-out set
 trap-pack/       Agentware 2026 Trap Pack (CC BY 4.0, Hackathon Raptors); answer files kept out
-soak/            the long unattended run
+soak/            the 2-hour unattended run
+demo/            the demo video and the inbox it used
+docs/            submission answers, the Near Miss write-up, README screenshots
+scripts/         record the demo, take the screenshots, run the soak, compare repeat runs
+.github/         CI: lint, tests, trace chains, no-key replays
+.errand/         local state (approvals, ledger, kill switch, replays); not tracked
 ```
 
 Built during the 72-hour window with Claude Code.

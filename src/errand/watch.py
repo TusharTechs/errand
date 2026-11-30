@@ -53,7 +53,7 @@ async def watch(args) -> None:
     server = None
     while True:
         if STOP_FILE.exists():
-            print("STOP file present: watch exits. Remove .errand/STOP to resume.")
+            print("Kill switch is on (.errand/STOP): watch exits. Run `errand resume` to allow runs again.")
             break
         sched = json.loads(SCHEDULE.read_text()) if SCHEDULE.exists() else {}
         now = datetime.now()

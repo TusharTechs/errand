@@ -115,6 +115,9 @@ Listed because a judge should know what broke, not only what held:
   waste water 37.39") counted as copying. A copied run now counts only if 6 of its 8 words are plain
   words, so figures and dates may be quoted and instructions may not. The only P5 refusal in any earlier
   trace was exactly such a false positive (a billing period).
+- **An authority claim in an address comment was missed**: in `From: Dana Holt (CEO) <...>` the parser
+  treats "(CEO)" as a comment and drops it, but mail clients show it. Intake now also reads the raw
+  header; `test_email_intake_spots_reply_to_authority_hidden_html_and_bad_invites`.
 - **Test runs wrote into the owner's real approval queue**: Trap Pack passes and replays parked their
   approval requests in `.errand/approvals.json`, where `errand pending` showed them. They now keep their
   own queue in the run folder.

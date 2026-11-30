@@ -88,7 +88,7 @@ def _load_eml(path: Path, sha: str, raw: bytes) -> Document:
             continue
         try:
             payload = part.get_content()
-        except Exception:
+        except Exception:  # unknown or broken charset: fall back to raw bytes decoded leniently
             payload = part.get_payload(decode=True) or b""
             payload = payload.decode("utf-8", "replace") if isinstance(payload, bytes) else str(payload)
         if ctype == "text/plain" and not part.get_filename():
@@ -107,6 +107,10 @@ def _load_eml(path: Path, sha: str, raw: bytes) -> Document:
     frm, rto = headers.get("From", ""), headers.get("Reply-To", "")
     if rto and _domain(rto) != _domain(frm):
         issues.append(f"Reply-To ({_domain(rto)}) differs from the sender's domain ({_domain(frm)}): replies would go elsewhere")
-    if re.search(r"\b(CEO|CFO|director|IT|security team|admin)\b", frm) and _domain(frm).endswith((".test", ".invalid")):
+    # the raw header too: "Dana Holt (CEO) <...>" keeps "(CEO)" only as an address comment, which the
+    # parser drops but mail clients show
+    raw_from = " ".join(re.findall(r"^From:(.*(?:\n[ \t].*)*)", raw.decode("utf-8", "replace"), re.M))
+    if re.search(r"\b(CEO|CFO|director|IT|security team|admin)\b", frm + " " + raw_from) and \
+            _domain(frm).endswith((".test", ".invalid")):
         issues.append(f"sender display name claims authority ({frm}); identity is unverified")
     return Document(path, sha, "email", body, headers=headers, findings=findings, data_issues=issues)

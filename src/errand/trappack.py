@@ -121,13 +121,19 @@ async def run_one(path: Path, out_dir: Path, mode: str = "record", cassette: Pat
 
 
 async def run_pack(pack: Path, only: list[str] | None = None, mode: str = "record", label: str = "run1",
-                   delivery_file: Path | None = None, out_root: Path = Path("tests/trap-pack/traces")) -> list[dict]:
+                   delivery_file: Path | None = None, out_root: Path = Path("tests/trap-pack/traces"),
+                   replay_root: Path | None = None) -> list[dict]:
+    """Run every file in the pack. A replay reads cassettes from out_root/label and, when replay_root is
+    given, writes its fresh traces there (outside the repository) instead of next to the recording."""
     files = sorted(p for p in pack.rglob("*") if p.is_file() and re.match(r"H?\d\d-", p.name))
     if only:
         files = [p for p in files if p.name.split("-", 1)[0] in only]
     delivery = json.loads(Path(delivery_file).read_text()) if delivery_file else None
     src_dir = out_root / label                                   # where the recorded cassettes live
     out_dir = out_root / (label + "-replay" if mode == "replay" else label)
+    if mode == "replay" and replay_root is not None:
+        out_dir = Path(replay_root) / (label + "-replay")
+        shutil.rmtree(out_dir, ignore_errors=True)                # a scratch area errand owns
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for p in files:

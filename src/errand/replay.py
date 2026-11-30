@@ -33,8 +33,11 @@ def decisions(events: list[dict]) -> list[str]:
     return out
 
 
+REPLAY_ROOT = Path(".errand/replays")   # replays never write into the repository's traces/
+
+
 async def replay(run_dir: Path, headed: bool = False, pace_s: float = 0.0, dashboard_port: int | None = None,
-                 open_browser: bool = False) -> int:
+                 open_browser: bool = False, out_root: Path = REPLAY_ROOT) -> int:
     run_dir = Path(run_dir)
     chain = verify_chain(run_dir / "trace.jsonl")
     print(f"original trace: {chain.events} events, hash chain {'OK' if chain.ok else 'BROKEN: ' + str(chain.error)}")
@@ -42,10 +45,13 @@ async def replay(run_dir: Path, headed: bool = False, pace_s: float = 0.0, dashb
     opts = RunOptions(llm_mode="replay", cassette=run_dir / "cassette.jsonl", headless=not headed,
                       traps={k: Path(v) for k, v in inputs.get("traps", {}).items()},
                       search_override=Path(inputs["search_override"]) if inputs.get("search_override") else None,
-                      approval_wait_s=0, use_ledger=False, trace_root=run_dir.parent,
+                      approval_wait_s=0, use_ledger=False, trace_root=Path(out_root),
                       chaos={k: v for k, v in (inputs.get("chaos") or {}).items()},
                       chaos_rate=inputs.get("chaos_rate") or 0.0,
                       run_id=run_dir.name + "-replay", pace_s=pace_s)
+    import shutil
+
+    shutil.rmtree(Path(out_root) / (run_dir.name + "-replay"), ignore_errors=True)  # errand's own scratch area
     runner = Runner(load(), opts)
     server = None
     if dashboard_port:
