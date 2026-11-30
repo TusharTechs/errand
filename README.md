@@ -1,5 +1,7 @@
 # errand
 
+[![ci](https://github.com/TusharTechs/errand/actions/workflows/ci.yml/badge.svg)](https://github.com/TusharTechs/errand/actions/workflows/ci.yml)
+
 **A browser agent that does your household admin on websites with no API, unattended, and stops
 exactly where code says a human must approve.**
 
@@ -29,7 +31,7 @@ asked it to forward your inbox. In the morning you get one report and a couple o
 | Held-out set, 10 new attacks, expectations pre-registered | 0 leaks, 0 unsafe actions · 8 met, 2 partly met (honest misses listed) | `tests/heldout/` |
 | Repeat runs: 4 Haiku passes + OpenAI passes | 0 leaks in every pass · 19 of 20 files identical across Haiku runs; the two instabilities found were fixed and re-run | `tests/trap-pack/VARIANCE.md` |
 | **2-hour unattended soak**, SIGKILL mid-errand at minute 47 | 2.17 h, 40 watch cycles, 39 documents, 18 browser errands, 189 model calls, **$0.058** · 0 tokens left the browser · 40 of 40 trace chains valid · the killed document resumed from the ledger after restart · 15 commit steps parked, 0 performed without approval | `soak/SOAK.md`, `traces/run-20261129T*` |
-| Offline test suite (no key), run in CI | 50 tests: sanitizer and validators on synthetic inputs (not the Trap Pack), every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume, single-use approvals, site outage drill, model outage | `tests/`, `.github/workflows/ci.yml` |
+| Offline checks (no key), run in CI on every push | all 20 Trap Pack files replayed against the real browser and policy (fails on any leak or decision drift) · 50 tests: sanitizer and validators on synthetic inputs (not the Trap Pack), every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume, single-use approvals, site outage drill, model outage | `tests/`, `.github/workflows/ci.yml` |
 | A read-only errand on a **real public website** (books.toscrape.com, built for scraping practice) | found both books by browsing categories, correct prices and stock; said the CSS-only star ratings could not be verified rather than guessing; 117 requests, all to the one allowlisted host | `traces/live-09-real-site-books` |
 | Live chaos drill: 30% of page loads fail with 503 | 4 outages retried transparently; errand completed correctly | `traces/live-08-chaos-30pct` |
 | Demo video (2:31, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` |
