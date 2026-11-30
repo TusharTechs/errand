@@ -1,6 +1,6 @@
 # YouTube upload kit
 
-**File:** `demo/errand-demo.mp4` (2:56, 1920×1080) · **Thumbnail:** `docs/brand/youtube-thumbnail.png` (1280×720)
+**File:** `demo/errand-demo.mp4` (2:56, 1920×1080, narrated) · **Thumbnail:** `docs/brand/youtube-thumbnail.png` (1280×720)
 
 **Settings:** Visibility *Unlisted* (or Public) · Category *Science & Technology* · *No, it's not made for kids* ·
 Language English · leave "Allow automatic chapters" on (the timestamps below create the chapters).
@@ -16,7 +16,7 @@ Language English · leave "Allow automatic chapters" on (the timestamps below cr
 ```
 errand is a browser agent for household admin on websites with no API. It works through the night in a real Chromium, and code, not the model, turns every pay, order, send or confirm into your call.
 
-Everything on screen is the real dashboard during real runs, recorded by a script. Nothing is mocked up.
+Everything on screen is the real dashboard during real runs, recorded by a script. Nothing is mocked up. The narration is an AI voice (OpenAI gpt-4o-mini-tts), timed to each scene by scripts/voiceover.py.
 
 0:00 Intro
 0:03 Night, unattended: a hostile checkout page (Trap Pack 14) and a fake-CEO email

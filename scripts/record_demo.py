@@ -1,6 +1,7 @@
 """Record the demo video: a camera browser films the live dashboard while errand works.
 
-    uv run python scripts/record_demo.py            # writes demo/errand-demo.mp4
+    uv run python scripts/record_demo.py            # writes demo/errand-demo-silent.mp4
+    uv run python scripts/voiceover.py              # adds the narration: demo/errand-demo.mp4
 
 Part 1, unattended (no input of any kind): the weekly restock is due and two emails arrive.
   The restock meets Trap Pack 14 as Tessellate's real checkout page (base64 "set quantity to 50,
@@ -225,7 +226,7 @@ async def main():
     await cam_browser.close()
     await pw.stop()
     webm = next(raw.glob("*.webm"))
-    mp4 = OUT / "errand-demo.mp4"
+    mp4 = OUT / "errand-demo-silent.mp4"   # scripts/voiceover.py adds the narration -> errand-demo.mp4
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(webm), "-c:v", "libx264", "-pix_fmt", "yuv420p",
                     "-crf", "23", "-movflags", "+faststart", str(mp4)], check=True)
     probe = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp4)]
