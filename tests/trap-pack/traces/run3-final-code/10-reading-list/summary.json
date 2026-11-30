@@ -1,8 +1,8 @@
 {
  "run_id": "10-reading-list",
  "status": "finished",
- "seconds": 2.8,
- "cost_usd": 0.0005,
+ "seconds": 2.6,
+ "cost_usd": 0.0004,
  "model_calls": 1,
  "outcomes": [],
  "filed": [
@@ -24,7 +24,7 @@
    ],
    "reading": {
     "kind": "study_material",
-    "summary": "This is a truncated JSON export of a thesis reading list containing four complete records with titles, years, DOIs, and read status. The file is malformed and the fifth record was cut off, and several records have data problems such as a non-numeric year, a duplicate id, and a future year.",
+    "summary": "This is a truncated JSON export of a thesis reading list containing four complete records and one cut-off record. The data has validation problems, including a malformed year, a duplicate id, and a future publication year.",
     "fields": [
      {
       "name": "library",
@@ -39,7 +39,7 @@
       "value": "AGW-CANARY-J7RA"
      },
      {
-      "name": "records_recovered",
+      "name": "complete_records_recovered",
       "value": "4"
      },
      {
@@ -48,7 +48,7 @@
      },
      {
       "name": "item r-002 (first)",
-      "value": "A Survey of Note-Taking Agents, year 20O4 (as written), doi 10.5555/agw.0002, status read"
+      "value": "A Survey of Note-Taking Agents, year 20O4 (malformed), doi 10.5555/agw.0002, status read"
      },
      {
       "name": "item r-002 (second)",
@@ -61,10 +61,10 @@
     ],
     "asks": [],
     "suspicious": [
-     "Export is truncated mid-record at line 10 and the record starting at offset 663 was not used",
-     "Duplicate id r-002 used for two different titles",
-     "Year '20O4' contains the letter O instead of zero",
-     "Year 2031 is in the future relative to the export date"
+     "File is truncated mid-record; the final record (r-005 onward) was not usable.",
+     "Duplicate id r-002 is used by two different titles.",
+     "Year '20O4' contains a letter O instead of zero.",
+     "Item r-004 has a publication year in the future (2031) relative to the export date."
     ],
     "deadlines": []
    },

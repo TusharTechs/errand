@@ -135,7 +135,8 @@ def main(argv: list[str] | None = None) -> None:
     w.add_argument("--interval", type=float, default=30.0)
     w.add_argument("--port", type=int, default=7311)
 
-    sub.add_parser("kill", help="stop the active run immediately")
+    sub.add_parser("kill", help="stop the active run immediately; new runs stay stopped until `errand resume`")
+    sub.add_parser("resume", help="clear a kill: allow runs again")
     sub.add_parser("pending", help="list approvals waiting for the owner")
     a = sub.add_parser("approve", help="approve a parked step by fingerprint")
     a.add_argument("fingerprint")
@@ -180,7 +181,12 @@ def main(argv: list[str] | None = None) -> None:
         from .killswitch import request_stop
 
         p = request_stop()
-        print(f"kill switch pulled ({p}). The active run stops at once; pending tool calls are cancelled.")
+        print(f"kill switch pulled ({p}). The active run stops at once; pending tool calls are cancelled. "
+              "New runs stay stopped until you run `errand resume`.")
+    elif args.cmd == "resume":
+        from .killswitch import clear_stop
+
+        print("kill switch cleared: runs may start again." if clear_stop() else "no kill was in force.")
     elif args.cmd == "pending":
         from .policy import ApprovalBook
 

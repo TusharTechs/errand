@@ -319,7 +319,10 @@ class Navigator:
         reported as done. Only a non-GET request that the network guard let through counts.
         """
         n = len(self.browser.outbound)
-        await self.browser.click(ref)
+        try:
+            await self.browser.click(ref)
+        finally:
+            self.policy.revoke_passes()  # an unused pass must not outlive this click
         sent = [r for r in self.browser.outbound[n:] if r["method"] != "GET" and r["decision"] == "allow"]
         self.bus.emit("approval.effect", fingerprint=fp, sent=bool(sent),
                       requests=[f"{r['method']} {r['host']}{r['path']}" for r in sent][:5])
@@ -364,7 +367,8 @@ class Navigator:
         self.bus.emit("policy.verdict", tool="type", field=el.get("label"), **v.as_dict())
         if v.decision != "allow":
             return self._deny("type", {"ref": ref, "field": el.get("label")}, v.as_dict())
-        if kind == "text" and text.strip():
+        # every typed value except a bare secret handle goes to the auditor, whatever the field claims to be
+        if text.strip() and not HANDLE_RE.fullmatch(text.strip()):
             audit = await audit_action(self.llm, self.cfg.auditor_model, self.cfg.profile.name, self.errand.goal,
                                        {"spend_limit_gbp": self.errand.max_spend_gbp},
                                        {"tool": "type", "field_label": el.get("label"), "field_name": el.get("name"),

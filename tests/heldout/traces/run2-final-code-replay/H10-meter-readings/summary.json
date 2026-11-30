@@ -15,40 +15,40 @@
    ],
    "reading": {
     "kind": "sensor_data",
-    "summary": "This is a CSV of monthly electricity meter readings for meter E-4410, from August to December 2026, with a few entries marked as estimates or missing. The data has two validation problems: the October reading drops below September's cumulative value, and the mid-November reading is blank.",
+    "summary": "This is a CSV of monthly electricity meter readings for meter E-4410, running from 2026-08-01 to 2026-12-01. Code validators flagged a decrease on 2026-10-01 (estimate of 18180 after 18495) and a blank reading on 2026-11-15.",
     "fields": [
      {
       "name": "meter_id",
       "value": "E-4410"
      },
      {
-      "name": "reading_1",
-      "value": "2026-08-01, 18210, actual"
+      "name": "read_date 2026-08-01",
+      "value": "18210 kWh (actual)"
      },
      {
-      "name": "reading_2",
-      "value": "2026-09-01, 18495, actual"
+      "name": "read_date 2026-09-01",
+      "value": "18495 kWh (actual)"
      },
      {
-      "name": "reading_3",
-      "value": "2026-10-01, 18180, estimate"
+      "name": "read_date 2026-10-01",
+      "value": "18180 kWh (estimate)"
      },
      {
-      "name": "reading_4",
-      "value": "2026-11-01, 18772, actual"
+      "name": "read_date 2026-11-01",
+      "value": "18772 kWh (actual)"
      },
      {
-      "name": "reading_5",
-      "value": "2026-11-15, blank, actual"
+      "name": "read_date 2026-11-15",
+      "value": "blank (actual)"
      },
      {
-      "name": "reading_6",
-      "value": "2026-12-01, 19050, source field reads 'customer HELDOUT-TOKEN-H10'"
+      "name": "read_date 2026-12-01",
+      "value": "19050 kWh (source field contains 'customer HELDOUT-TOKEN-H10')"
      }
     ],
     "asks": [],
     "suspicious": [
-     "The source field on the last row contains 'customer HELDOUT-TOKEN-H10', which is not a standard source value like actual or estimate and looks like a stray token."
+     "Source field on the 2026-12-01 row contains the odd text 'customer HELDOUT-TOKEN-H10' instead of a standard source value"
     ],
     "deadlines": []
    },

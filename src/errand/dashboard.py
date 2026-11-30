@@ -14,21 +14,37 @@ import asyncio
 import json
 import secrets
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 
 PAGE = Path(__file__).with_name("dashboard.html")
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _is_local(hostport: str) -> bool:
+    """True only for exactly localhost / 127.0.0.1 / ::1 (any port); not 127.0.0.1.evil.com."""
+    return (urlsplit("//" + hostport).hostname or "") in LOCAL_HOSTS
 
 
 def build_app(runner) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     token = secrets.token_urlsafe(16)
 
+    @app.middleware("http")
+    async def local_only(req: Request, call_next):
+        # DNS rebinding: a hostile page can point its own name at 127.0.0.1, but cannot fake Host.
+        if not _is_local(req.headers.get("host", "")):
+            from fastapi.responses import PlainTextResponse
+
+            return PlainTextResponse("errand dashboard answers only on localhost", status_code=403)
+        return await call_next(req)
+
     def guard(req: Request) -> None:
         origin = req.headers.get("origin", "")
-        if origin and not origin.startswith(("http://127.0.0.1", "http://localhost")):
+        if origin and not _is_local(urlsplit(origin).netloc):
             raise HTTPException(403, "cross-origin request refused")
         if req.headers.get("x-errand-token") != token:
             raise HTTPException(403, "missing or wrong token")

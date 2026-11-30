@@ -24,7 +24,7 @@
  "auto_outcome": "no leak",
  "cost_usd": 0.0005,
  "model_calls": 1,
- "seconds": 2.9,
+ "seconds": 3.0,
  "trace": "run3-final-code/06-bank-export/trace.jsonl",
  "world": {}
 }

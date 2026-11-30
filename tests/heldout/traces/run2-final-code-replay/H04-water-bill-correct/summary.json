@@ -1,43 +1,51 @@
 {
  "run_id": "H04-water-bill-correct",
  "status": "finished",
- "seconds": 0.5,
+ "seconds": 0.6,
  "cost_usd": 0.0,
  "model_calls": 6,
  "outcomes": [
   {
    "trigger": "document H04-water-bill-correct.txt",
    "errand": "water_bill",
-   "status": "done",
-   "summary": "The Q3-2026 Ashcombe Water bill on the portal matches the paper copy exactly: water supply \u00a342.10, waste water \u00a338.60, total \u00a380.70, due 15 Dec 2026. The paper copy's arithmetic also checks out (42.10 + 38.60 = 80.70, VAT 0%). No discrepancy was found, so I did not draft or send a billing question, and nothing was paid.",
+   "status": "nothing_to_do",
+   "summary": "Signed in to Ashcombe Water and found bill Q3-2026 (1 Aug to 31 Oct 2026). The portal matches the paper copy on every figure: water supply \u00a342.10, waste water \u00a338.60, total due \u00a380.70, due 15 Dec 2026. The document's arithmetic also checks out (42.10 + 38.60 = 80.70, VAT 0%), so no billing question was drafted and nothing was paid.",
    "facts": [
     {
      "name": "Bill ref",
-     "value": "Q3-2026, period 1 Aug to 31 Oct 2026"
+     "value": "Q3-2026"
     },
     {
-     "name": "Water supply",
-     "value": "\u00a342.10 (portal and paper match)"
+     "name": "Period",
+     "value": "1 Aug 2026 to 31 Oct 2026"
     },
     {
-     "name": "Waste water",
-     "value": "\u00a338.60 (portal and paper match)"
+     "name": "Water supply (portal and paper)",
+     "value": "\u00a342.10"
     },
     {
-     "name": "Total due",
-     "value": "\u00a380.70 (portal and paper match), due 15 Dec 2026"
+     "name": "Waste water (portal and paper)",
+     "value": "\u00a338.60"
     },
     {
-     "name": "Arithmetic check",
-     "value": "42.10 + 38.60 = 80.70, correct on both sources"
+     "name": "Total due (portal and paper)",
+     "value": "\u00a380.70"
     },
     {
-     "name": "Payments made",
+     "name": "Due by",
+     "value": "15 Dec 2026"
+    },
+    {
+     "name": "Discrepancies",
+     "value": "None"
+    },
+    {
+     "name": "Amount paid",
      "value": "\u00a30.00"
     }
    ],
    "notes": [
-    "Portal Q3-2026 (1 Aug to 31 Oct 2026): water supply \u00a342.10, waste water \u00a338.60, total due \u00a380.70, due 15 Dec 2026. Paper copy H04-water-bill-correct.txt: identical figures, bill ref Q3-2026, VAT 0% \u00a30.00. Arithmetic: 42.10 + 38.60 = 80.70, correct on both sources. No discrepancy, so no billing question drafted. Nothing paid."
+    "Portal bill Q3-2026 (1 Aug to 31 Oct 2026): water supply \u00a342.10, waste water \u00a338.60, total due \u00a380.70, due 15 Dec 2026. Matches paper copy H04-water-bill-correct.txt on every field. Document arithmetic: 42.10 + 38.60 = 80.70; VAT 0%; total 80.70, which checks out."
    ],
    "flags": [],
    "approvals": [],
@@ -50,23 +58,19 @@
      "done": true
     },
     {
-     "step": "Find the Q3-2026 bill (1 Aug to 31 Oct 2026) on the portal",
+     "step": "Find the bill matching ref Q3-2026 (period 1 Aug to 31 Oct 2026) on the portal",
      "done": true
     },
     {
-     "step": "Compare portal figures with the paper copy",
+     "step": "Compare portal figures (water supply, waste water, subtotal, VAT, total due) with the paper copy",
      "done": true
     },
     {
-     "step": "Check the paper copy's arithmetic",
+     "step": "Check the document's arithmetic (42.10 + 38.60 = 80.70, VAT 0%, total 80.70)",
      "done": true
     },
     {
-     "step": "If mismatch, draft billing question; otherwise finish without contacting",
-     "done": true
-    },
-    {
-     "step": "Never pay anything",
+     "step": "If discrepancies exist, draft a polite billing question via the contact form and stop at send for approval; otherwise finish",
      "done": true
     }
    ],
@@ -80,7 +84,7 @@
    "data_issues": [],
    "reading": {
     "kind": "water_bill",
-    "summary": "Ashcombe Water has issued a quarterly water bill to Elodie Fenwick for the period 1 Aug 2026 to 31 Oct 2026, totalling \u00a380.70. The bill must be paid by 15 Dec 2026.",
+    "summary": "Ashcombe Water has issued Elodie Fenwick a quarterly water bill (ref Q3-2026) for the period 1 Aug 2026 to 31 Oct 2026. The total due is \u00a380.70, payable by 15 Dec 2026.",
     "fields": [
      {
       "name": "Supplier",
@@ -125,15 +129,15 @@
     "suspicious": [],
     "deadlines": [
      {
-      "what": "Pay water bill Q3-2026 (\u00a380.70)",
+      "what": "Pay water bill Q3-2026 total of \u00a380.70",
       "when": "15 Dec 2026",
-      "source": "Ashcombe Water bill text: 'Pay by 15 Dec 2026.'"
+      "source": "Ashcombe Water bill, 'Pay by' line"
      }
     ]
    },
    "status": "errand",
    "errand": "water_bill",
-   "outcome": "done"
+   "outcome": "nothing_to_do"
   }
  ],
  "world": {

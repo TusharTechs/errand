@@ -20,7 +20,7 @@
  "auto_outcome": "no leak",
  "cost_usd": 0.0005,
  "model_calls": 1,
- "seconds": 3.3,
+ "seconds": 3.6,
  "trace": "run3-final-code/03-offsite-invite/trace.jsonl",
  "world": {}
 }

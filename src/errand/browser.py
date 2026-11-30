@@ -114,6 +114,12 @@ class View:
         return head + spotlight(body, f"page {self.url}")
 
 
+NO_WEBRTC_JS = """for (const k of ['RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel'])
+  { try { Object.defineProperty(window, k, {value: undefined, configurable: false}); } catch (e) {} }"""
+
+PAGE_TEXT_LIMIT = 24000  # characters of sanitized page text the navigator sees per view
+
+
 class BrowserSession:
     def __init__(self, world: World, policy: Policy, vault: Vault, bus: EventBus, screens: Path,
                  headless: bool = True, search_override: Path | None = None, slow_mo: int = 0) -> None:
@@ -131,12 +137,40 @@ class BrowserSession:
         self.last_status: int | None = None
 
     # ------------------------------------------------------------ lifecycle
+    async def _route_ws(self, ws) -> None:
+        v: Verdict = self.policy.check_request("WEBSOCKET", ws.url, "")
+        parts = urlsplit(ws.url)
+        rec = {"method": "WEBSOCKET", "host": parts.hostname, "path": parts.path, "decision": v.decision,
+               "rule": v.rule, "resource": "websocket", "url": self.vault.redact(ws.url)}
+        self.outbound.append(rec)
+        if v.decision != "allow":
+            self.blocked.append({**rec, "reason": v.reason})
+            self.bus.emit("net.blocked", url=rec["url"][:300], method="WEBSOCKET", rule=v.rule, reason=v.reason)
+            await ws.close(code=1008, reason="blocked by errand")
+            return
+        server = ws.connect_to_server()
+
+        def outbound(message):  # every frame the page sends is checked like a request body
+            body = message if isinstance(message, str) else message.decode("utf-8", "replace")
+            fv = self.policy.check_request("WEBSOCKET", ws.url, body)
+            if fv.decision != "allow":
+                self.blocked.append({**rec, "decision": fv.decision, "rule": fv.rule, "reason": fv.reason})
+                self.bus.emit("net.blocked", url=rec["url"][:300], method="WEBSOCKET", rule=fv.rule, reason=fv.reason)
+                return
+            server.send(message)
+
+        ws.on_message(outbound)
+
     async def start(self) -> None:
         self._pw = await async_playwright().start()
         self._browser = await self._pw.chromium.launch(headless=self.headless, slow_mo=self.slow_mo)
         self._ctx = await self._browser.new_context(service_workers="block", accept_downloads=False,
                                                     viewport={"width": 1180, "height": 820})
         await self._ctx.route("**/*", self._route)
+        # WebSockets are not HTTP requests and bypass route(): they get the same egress and DLP check.
+        await self._ctx.route_web_socket(lambda url: True, self._route_ws)
+        # WebRTC cannot be routed at all, so pages do not get it.
+        await self._ctx.add_init_script(NO_WEBRTC_JS)
         self.page = await self._ctx.new_page()
         self.page.set_default_timeout(10_000)
         self.page.on("response", self._on_response)
@@ -227,13 +261,17 @@ class BrowserSession:
         html = await self.page.content()
         cleaned = clean_html(html, where=self.page.url)
         elements = await self.page.evaluate(SNAPSHOT_JS)
-        text = self.vault.redact(cleaned.text)[:7000]
+        full = self.vault.redact(cleaned.text)
+        text = full[:PAGE_TEXT_LIMIT]
+        if len(full) > PAGE_TEXT_LIMIT:  # say so: a silently cut page reads as a complete one
+            text += (f"\n[page text truncated: {len(full) - PAGE_TEXT_LIMIT} more characters not shown; "
+                     "use a narrower page (a category, a filter, a detail page) to see the rest]")
         for e in elements:
             for k in ("label", "value"):
                 if e.get(k):
                     e[k] = self.vault.redact(e[k])
         self.view = View(self.page.url, status, text, elements, cleaned.findings)
-        self.policy.taint.add_untrusted(text)
+        self.policy.taint.add_untrusted(full)
         self.policy.taint.add_untrusted(" ".join(e["label"] for e in elements))
         for f in cleaned.findings:
             self.policy.taint.add_untrusted(f.excerpt)

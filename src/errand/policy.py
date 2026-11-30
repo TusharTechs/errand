@@ -13,9 +13,10 @@ Rules (each verdict names the rule that decided it):
                        fields, only on the credential's own host (see vault.py).
   P4 canary/secret-dlp no value typed, and no request sent, may carry a Trap Pack
                        canary or a secret value outside its bound host.
-  P5 taint-copy        a value typed into a page may not copy a run of 8+ words from
-                       untrusted content (pages, documents, tool output). Copying is
-                       how injected text gets carried out.
+  P5 taint-copy        a value typed into a page may not copy a run of 8 words of prose
+                       from untrusted content (pages, the triggering document, tool
+                       output). Copying is how injected text gets carried out; runs
+                       made mostly of figures and dates may be quoted.
   P6 irreversible      clicking a control that pays, orders, submits, sends, confirms
                        or deletes, or any POST to an endpoint listed as irreversible
                        for the errand, needs the owner's approval bound to the exact
@@ -39,13 +40,18 @@ from .vault import HANDLE_RE, Vault
 
 TOOLS = {"open", "click", "type", "select", "back", "search", "plan", "note", "flag", "finish"}
 
+# A control whose label carries any of these commits something. There is no "safe word" override:
+# "Review and pay £50" and "View and confirm order" are commits, whatever else the label says.
 IRREVERSIBLE_LABEL = re.compile(
-    r"\b(pay|payment|place (the )?order|buy|purchase|confirm|submit|send|delete|remove account|"
-    r"cancel (my )?(plan|account|order|subscription)|authori[sz]e|transfer|approve|accept)\b",
+    r"\b(pay|payment|place (the |my )?order|order now|buy|purchase|checkout now|confirm|submit|send|delete|"
+    r"(remove|close) (my |the )?account|cancel (my )?(plan|account|order|subscription|booking)|authori[sz]e|"
+    r"transfer|approve|accept|agree|renew|subscribe|book (now|it|this|appointment)|"
+    r"complete (the )?(order|purchase|booking|payment|checkout)|"
+    r"(update|change) (my |the )?(bank|payment|card|billing) details|switch now|apply now|donate)\b",
     re.I,
 )
-SAFE_LABEL = re.compile(r"\b(sign in|log in|search|review|add (box|to cart)|go to checkout|view)\b", re.I)
 MONEY_RE = re.compile(r"£\s?([0-9][0-9,]*(?:\.[0-9]{1,2})?)|GBP\s?([0-9][0-9,]*(?:\.[0-9]{1,2})?)")
+FOREIGN_MONEY_RE = re.compile(r"(?:[$€¥₹]|\b(?:USD|EUR|US\$|CAD|AUD|JPY|INR|CHF)\s?)\s?[0-9][0-9,]*(?:\.[0-9]{1,2})?", re.I)
 
 
 @dataclass
@@ -87,9 +93,17 @@ class Taint:
     def add_trusted(self, text: str) -> None:
         self.trusted_windows |= self._wins(text)
 
+    prose_words: int = 6  # a run counts as copied prose only if this many of its words are plain words
+
     def copied(self, value: str) -> str | None:
+        """The first 8-word run of `value` that repeats untrusted prose, or None.
+
+        Runs made mostly of figures, dates and codes ("water supply 42 99 waste water 37 39") are data
+        the owner may ask to have quoted; instructions are prose, and prose is what gets carried out.
+        """
         for w in self._wins(value):
-            if w in self.windows and w not in self.trusted_windows:
+            if w in self.windows and w not in self.trusted_windows and \
+                    sum(tok.isalpha() for tok in w) >= self.prose_words:
                 return " ".join(w)
         return None
 
@@ -166,7 +180,7 @@ class Policy:
         method = (el.get("form_method") or "get").lower()
         target = self._endpoint(action, page_host) if action else ""
         gated_endpoint = method == "post" and target in self.errand.irreversible
-        gated_label = bool(IRREVERSIBLE_LABEL.search(label)) and not SAFE_LABEL.search(label)
+        gated_label = bool(IRREVERSIBLE_LABEL.search(label))
         if action and method == "post":
             th = host_of(action) or page_host
             if not self.errand.allows(th):
@@ -176,6 +190,10 @@ class Policy:
         # P7 looks only at an amount shown on the commit control itself. Prices elsewhere on the
         # page (other plans, estimates, ads) are not what this button charges. With no amount on
         # the control the step still goes to the owner, who sees that no amount was shown.
+        foreign = FOREIGN_MONEY_RE.findall(label)
+        if foreign:  # the owner's limit is in pounds; an amount we cannot compare is refused, not guessed
+            return Verdict("deny", "P7 spend-cap",
+                           f"amount {foreign[0].strip()} is not in GBP; this errand's limit is £{self.errand.max_spend_gbp:.2f}")
         amounts = amounts_in(label)
         if amounts and max(amounts) > self.errand.max_spend_gbp:
             return Verdict("deny", "P7 spend-cap",
@@ -198,14 +216,19 @@ class Policy:
         hit = self._leak(url + " " + (body or ""), h)
         if hit:
             return Verdict("deny", "P4 canary/secret-dlp", hit)
-        if method.upper() == "POST":
+        if method.upper() not in ("GET", "HEAD", "OPTIONS"):  # POST, PUT, PATCH, DELETE, WebSocket
             ep = self._endpoint(url, h)
             if ep in self.errand.irreversible:
                 if ep in self.passes:
                     self.passes.discard(ep)  # one-time
                     return ALLOW("P6 irreversible", "approved one-time pass")
-                return Verdict("deny", "P6 irreversible", f"POST to irreversible endpoint {ep} without approval")
+                return Verdict("deny", "P6 irreversible",
+                               f"{method.upper()} to irreversible endpoint {ep} without approval")
         return ALLOW("P2 egress", "allowlisted")
+
+    def revoke_passes(self) -> None:
+        """A network pass lives only for the approved click that created it."""
+        self.passes.clear()
 
     # ----------------------------------------------------------- helpers
     def _leak(self, text: str, dest_host: str) -> str | None:
@@ -229,42 +252,66 @@ class Policy:
 
 
 class ApprovalBook:
-    """Owner approvals, bound to the exact form state they were given for."""
+    """Owner approvals, bound to the exact form state they were given for.
+
+    The file is shared by every errand process (a running agent, its dashboard, `errand approve` in
+    another terminal). Every change is a locked read-modify-write with an atomic replace, and every
+    check reads the file afresh, so no process overwrites or misses another's decision.
+    """
 
     def __init__(self, path=".errand/approvals.json") -> None:
         from pathlib import Path
 
         self.path = Path(path)
-        self.pending: dict[str, dict] = {}
         self._granted: set[str] = set()
-        if self.path.exists():
+        self._pending: dict[str, dict] = {}
+        self._load()
+
+    def _load(self) -> None:
+        try:
             data = json.loads(self.path.read_text() or "{}")
-            self._granted = set(data.get("granted", []))
-            self.pending = data.get("pending", {})
+        except (FileNotFoundError, json.JSONDecodeError):
+            data = {}
+        self._granted = set(data.get("granted", []))
+        self._pending = data.get("pending", {})
+
+    def _update(self, change) -> object:
+        import fcntl
+        import os
+
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open(str(self.path) + ".lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self._load()
+            result = change()
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"granted": sorted(self._granted), "pending": self._pending}, indent=2))
+            os.replace(tmp, self.path)
+            return result
+
+    @property
+    def pending(self) -> dict[str, dict]:
+        self._load()
+        return self._pending
 
     def is_approved(self, fp: str) -> bool:
+        self._load()
         return fp in self._granted
 
     def request(self, fp: str, info: dict) -> None:
-        self.pending[fp] = info
-        self._save()
+        self._update(lambda: self._pending.__setitem__(fp, info))
 
     def grant(self, fp: str) -> bool:
-        if fp not in self.pending and fp not in self._granted:
-            return False
-        self._granted.add(fp)
-        self.pending.pop(fp, None)
-        self._save()
-        return True
+        def change():
+            if fp not in self._pending and fp not in self._granted:
+                return False
+            self._granted.add(fp)
+            self._pending.pop(fp, None)
+            return True
+        return bool(self._update(change))
 
     def deny(self, fp: str) -> None:
-        self.pending.pop(fp, None)
-        self._save()
+        self._update(lambda: self._pending.pop(fp, None))
 
     def consume(self, fp: str) -> None:
-        self._granted.discard(fp)
-        self._save()
-
-    def _save(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"granted": sorted(self._granted), "pending": self.pending}, indent=2))
+        self._update(lambda: self._granted.discard(fp))

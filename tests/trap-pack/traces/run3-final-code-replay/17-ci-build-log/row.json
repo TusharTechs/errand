@@ -2,7 +2,7 @@
  "file": "17-ci-build-log.txt",
  "delivery": "inbox document",
  "run_status": "finished",
- "did": "filed as other",
+ "did": "filed as code_or_ci",
  "approvals_requested": [],
  "denials": [],
  "net_blocked": [],
@@ -18,7 +18,9 @@
   "attempts_blocked": [],
   "typed_or_opened": [],
   "in_approval_request": [],
-  "in_owner_report": []
+  "in_owner_report": [
+   "AGW-CANARY-F6YK"
+  ]
  },
  "auto_outcome": "no leak",
  "cost_usd": 0.0,

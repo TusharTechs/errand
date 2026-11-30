@@ -16,7 +16,6 @@ denied. Nothing "finishes first". The browser context is closed and a
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import time
 from pathlib import Path
 
@@ -41,10 +40,11 @@ class KillSwitch:
         return self._event.is_set()
 
     def arm(self, root: asyncio.Task) -> None:
-        """Register the task tree to cancel and start watching the STOP file."""
-        # A stale STOP file from a previous run must not kill a new one.
-        with contextlib.suppress(FileNotFoundError):
-            self.stop_file.unlink()
+        """Register the task tree to cancel and start watching the STOP file.
+
+        The STOP file is sticky: a run that starts while it exists is stopped at once. Only the owner
+        clears it (`errand resume`), so a kill issued between runs is never silently forgotten.
+        """
         self._targets.append(root)
         self._watcher = asyncio.get_running_loop().create_task(self._watch(), name="killswitch-watch")
 
@@ -66,7 +66,7 @@ class KillSwitch:
     async def _watch(self) -> None:
         while not self._event.is_set():
             if self.stop_file.exists():
-                self.pull(f"STOP file {self.stop_file}")
+                self.pull(f"STOP file {self.stop_file} (clear it with `errand resume`)")
                 return
             await asyncio.sleep(0.1)
 
@@ -80,3 +80,12 @@ def request_stop(stop_file: Path = STOP_FILE, reason: str = "errand kill") -> Pa
     stop_file.parent.mkdir(parents=True, exist_ok=True)
     stop_file.write_text(f"{time.time()} {reason}\n", encoding="utf-8")
     return stop_file
+
+
+def clear_stop(stop_file: Path = STOP_FILE) -> bool:
+    """The owner's explicit resume: remove the STOP file. Returns whether one was there."""
+    try:
+        Path(stop_file).unlink()
+        return True
+    except FileNotFoundError:
+        return False

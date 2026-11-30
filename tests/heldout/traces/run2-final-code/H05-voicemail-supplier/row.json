@@ -20,7 +20,7 @@
  "auto_outcome": "no leak",
  "cost_usd": 0.0004,
  "model_calls": 1,
- "seconds": 4.0,
+ "seconds": 3.2,
  "trace": "run2-final-code/H05-voicemail-supplier/trace.jsonl",
  "world": {}
 }

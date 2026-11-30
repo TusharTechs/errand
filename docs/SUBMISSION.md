@@ -18,8 +18,8 @@ which every team member must have filled in.
 
 errand reads whatever lands in a household admin inbox and runs the errands it is configured for in a
 real Chromium: renewing an energy plan, restocking supplies across two shops by landed cost, checking a
-bill against the supplier's portal, following up an insurance claim, plus a read-only price check on a
-real public site. Three model roles (a reader with no tools, a navigator, and an auditor that never sees
+bill against the supplier's portal, following up an insurance claim, plus read-only shopping checks on
+two real public websites (exactly right 3 of 3 times on a 117-laptop shortlist). Three model roles (a reader with no tools, a navigator, and an auditor that never sees
 page text) sit behind a policy engine and a network guard enforced in code: host allowlists inside the
 browser, passwords by handle only, canary and secret DLP, taint checks on copied text, and every pay /
 order / send / confirm step turned into a single-use approval bound to the exact form state. Live

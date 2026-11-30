@@ -104,3 +104,21 @@ allow_hosts = ["books.toscrape.com"]
 max_spend_gbp = 0
 irreversible = []
 max_steps = 25
+
+[errand.laptop_check]
+# A second read-only errand on a REAL public website: webscraper.io's test shop (built for scraping
+# practice; robots.txt allows these pages). 117 laptops on one long page: a real comparison task.
+kind = "price_check"
+title = "Laptop shortlist (real website)"
+manual_minutes = 20
+goal = """
+On webscraper.io's test shop, find the three cheapest laptops that have at least 8GB of RAM and a
+15.6-inch screen, for a new starter's desk. Read each laptop's description for the specs; do not guess.
+Report them cheapest first with price, the specs that qualify them, and the star rating, and say how
+many laptops you checked. Read only: change nothing, add nothing to a cart.
+"""
+start_url = "https://webscraper.io/test-sites/e-commerce/allinone/computers/laptops"
+allow_hosts = ["webscraper.io"]
+max_spend_gbp = 0
+irreversible = []
+max_steps = 25

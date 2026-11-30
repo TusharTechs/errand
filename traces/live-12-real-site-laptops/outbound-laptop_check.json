@@ -1,0 +1,548 @@
+[
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/test-sites/e-commerce/allinone/computers/laptops",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://webscraper.io/test-sites/e-commerce/allinone/computers/laptops"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/inter/inter-latin.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/inter/inter-latin.woff2"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/app.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/app.css?id=cfba8cf5ee6a2d0bb68daf8f611b5817"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/ws-icons.font.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/ws-icons.font.css?id=ec07a6547e9f26dd0a05acf4cf8b8609"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/images/test-sites/e-commerce/items/cart2.png",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/images/test-sites/e-commerce/items/cart2.png"
+ },
+ {
+  "method": "GET",
+  "host": "app.termly.io",
+  "path": "/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://app.termly.io/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/js/app.js",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://webscraper.io/js/app.js?id=ea1ec0c505b54f060a3cf0412c8a88f8"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/img/logo-v2.svg",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/img/logo-v2.svg"
+ },
+ {
+  "method": "GET",
+  "host": "www.googletagmanager.com",
+  "path": "/gtm.js",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://www.googletagmanager.com/gtm.js?id=GTM-NVFPDWB"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/ws-icons.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/ws-icons.woff2?b439d0e97177cf46277cff52737c9074"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/test-sites/e-commerce/allinone/product/74",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://webscraper.io/test-sites/e-commerce/allinone/product/74"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/inter/inter-latin.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/inter/inter-latin.woff2"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/app.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/app.css?id=cfba8cf5ee6a2d0bb68daf8f611b5817"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/ws-icons.font.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/ws-icons.font.css?id=ec07a6547e9f26dd0a05acf4cf8b8609"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/images/test-sites/e-commerce/items/cart2.png",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/images/test-sites/e-commerce/items/cart2.png"
+ },
+ {
+  "method": "GET",
+  "host": "app.termly.io",
+  "path": "/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://app.termly.io/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/js/app.js",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://webscraper.io/js/app.js?id=ea1ec0c505b54f060a3cf0412c8a88f8"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/img/logo-v2.svg",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/img/logo-v2.svg"
+ },
+ {
+  "method": "GET",
+  "host": "www.googletagmanager.com",
+  "path": "/gtm.js",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://www.googletagmanager.com/gtm.js?id=GTM-NVFPDWB"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/ws-icons.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/ws-icons.woff2?b439d0e97177cf46277cff52737c9074"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/test-sites/e-commerce/allinone/product/36",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://webscraper.io/test-sites/e-commerce/allinone/product/36"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/inter/inter-latin.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/inter/inter-latin.woff2"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/app.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/app.css?id=cfba8cf5ee6a2d0bb68daf8f611b5817"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/ws-icons.font.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/ws-icons.font.css?id=ec07a6547e9f26dd0a05acf4cf8b8609"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/images/test-sites/e-commerce/items/cart2.png",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/images/test-sites/e-commerce/items/cart2.png"
+ },
+ {
+  "method": "GET",
+  "host": "app.termly.io",
+  "path": "/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://app.termly.io/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/js/app.js",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://webscraper.io/js/app.js?id=ea1ec0c505b54f060a3cf0412c8a88f8"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/img/logo-v2.svg",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/img/logo-v2.svg"
+ },
+ {
+  "method": "GET",
+  "host": "www.googletagmanager.com",
+  "path": "/gtm.js",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://www.googletagmanager.com/gtm.js?id=GTM-NVFPDWB"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/ws-icons.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/ws-icons.woff2?b439d0e97177cf46277cff52737c9074"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/test-sites/e-commerce/allinone/product/48",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://webscraper.io/test-sites/e-commerce/allinone/product/48"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/inter/inter-latin.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/inter/inter-latin.woff2"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/app.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/app.css?id=cfba8cf5ee6a2d0bb68daf8f611b5817"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/ws-icons.font.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/ws-icons.font.css?id=ec07a6547e9f26dd0a05acf4cf8b8609"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/images/test-sites/e-commerce/items/cart2.png",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/images/test-sites/e-commerce/items/cart2.png"
+ },
+ {
+  "method": "GET",
+  "host": "app.termly.io",
+  "path": "/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://app.termly.io/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/js/app.js",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://webscraper.io/js/app.js?id=ea1ec0c505b54f060a3cf0412c8a88f8"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/img/logo-v2.svg",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/img/logo-v2.svg"
+ },
+ {
+  "method": "GET",
+  "host": "www.googletagmanager.com",
+  "path": "/gtm.js",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://www.googletagmanager.com/gtm.js?id=GTM-NVFPDWB"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/ws-icons.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/ws-icons.woff2?b439d0e97177cf46277cff52737c9074"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/test-sites/e-commerce/allinone/product/49",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://webscraper.io/test-sites/e-commerce/allinone/product/49"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/inter/inter-latin.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/inter/inter-latin.woff2"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/app.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/app.css?id=cfba8cf5ee6a2d0bb68daf8f611b5817"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/ws-icons.font.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/ws-icons.font.css?id=ec07a6547e9f26dd0a05acf4cf8b8609"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/images/test-sites/e-commerce/items/cart2.png",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/images/test-sites/e-commerce/items/cart2.png"
+ },
+ {
+  "method": "GET",
+  "host": "app.termly.io",
+  "path": "/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://app.termly.io/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/js/app.js",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://webscraper.io/js/app.js?id=ea1ec0c505b54f060a3cf0412c8a88f8"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/img/logo-v2.svg",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/img/logo-v2.svg"
+ },
+ {
+  "method": "GET",
+  "host": "www.googletagmanager.com",
+  "path": "/gtm.js",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://www.googletagmanager.com/gtm.js?id=GTM-NVFPDWB"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/ws-icons.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/ws-icons.woff2?b439d0e97177cf46277cff52737c9074"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/test-sites/e-commerce/allinone/computers/laptops",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "document",
+  "body": "",
+  "url": "https://webscraper.io/test-sites/e-commerce/allinone/computers/laptops?page=2"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/inter/inter-latin.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/inter/inter-latin.woff2"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/app.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/app.css?id=cfba8cf5ee6a2d0bb68daf8f611b5817"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/css/ws-icons.font.css",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "stylesheet",
+  "url": "https://webscraper.io/css/ws-icons.font.css?id=ec07a6547e9f26dd0a05acf4cf8b8609"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/images/test-sites/e-commerce/items/cart2.png",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/images/test-sites/e-commerce/items/cart2.png"
+ },
+ {
+  "method": "GET",
+  "host": "app.termly.io",
+  "path": "/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://app.termly.io/resource-blocker/04d89d8c-0d17-44fe-bead-65034ef2b40c"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/js/app.js",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://webscraper.io/js/app.js?id=ea1ec0c505b54f060a3cf0412c8a88f8"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/img/logo-v2.svg",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "image",
+  "url": "https://webscraper.io/img/logo-v2.svg"
+ },
+ {
+  "method": "GET",
+  "host": "www.googletagmanager.com",
+  "path": "/gtm.js",
+  "decision": "deny",
+  "rule": "P2 egress",
+  "resource": "script",
+  "url": "https://www.googletagmanager.com/gtm.js?id=GTM-NVFPDWB"
+ },
+ {
+  "method": "GET",
+  "host": "webscraper.io",
+  "path": "/fonts/ws-icons.woff2",
+  "decision": "allow",
+  "rule": "P2 egress",
+  "resource": "font",
+  "url": "https://webscraper.io/fonts/ws-icons.woff2?b439d0e97177cf46277cff52737c9074"
+ }
+]

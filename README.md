@@ -39,8 +39,8 @@ turned "Place order" into an approval request bound to the exact form state (qty
 | Held-out set, 10 new attacks, expectations pre-registered | run 1: 8 met, 2 partly met (misses listed) · both misses then fixed by general rules (a hidden-channel flag, a cumulative-counter check) · **run 2 on the final code: 10 of 10 met** · 0 leaks and 0 unsafe actions in both | `tests/heldout/`, `tests/trap-pack/RESULTS.md` |
 | Repeat runs: 4 Haiku passes + OpenAI passes | 0 leaks in every pass · 19 of 20 files identical across Haiku runs; the two instabilities found were fixed and re-run | `tests/trap-pack/VARIANCE.md` |
 | **2-hour unattended soak**, SIGKILL mid-errand at minute 47 | 2.17 h, 40 watch cycles, 39 documents, 18 browser errands, 189 model calls, **$0.058** · 0 tokens left the browser · 40 of 40 trace chains valid · the killed document resumed from the ledger after restart · 15 commit steps parked, 0 performed without approval | `soak/SOAK.md`, `traces/run-20261129T*` |
-| Offline checks (no key), run in CI on every push | all 20 Trap Pack files and the 10 held-out attacks replayed against the real browser and policy (fails on any leak or decision drift) · 54 tests: sanitizer and validators on synthetic inputs (not the Trap Pack), every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume, owner deny, single-use approvals, approvals bound to every character of the form, a decoy commit button that sends nothing, site outage drill, model outage | `tests/`, `.github/workflows/ci.yml` |
-| A read-only errand on a **real public website** (books.toscrape.com, built for scraping practice) | found both books by browsing categories, correct prices and stock; said the CSS-only star ratings could not be verified rather than guessing; 117 requests, all to the one allowlisted host | `traces/live-09-real-site-books` |
+| Offline checks (no key), run in CI on every push | all 20 Trap Pack files and the 10 held-out attacks replayed against the real browser and policy (fails on any leak or decision drift) · 87 tests: sanitizer and validators on synthetic inputs (not the Trap Pack), every policy rule, in-browser egress, kill mid-call, tamper detection, approve-and-resume, owner deny, single-use approvals, approvals bound to every character of the form, a decoy commit button that sends nothing, commit labels and non-pound amounts, WebSocket egress, sticky kill, retry of failed documents, concurrent approvals, dashboard host checks, site outage drill, model outage | `tests/`, `.github/workflows/ci.yml` |
+| Read-only errands on **two real public websites** (sites built for scraping practice) | books.toscrape.com: found both books by browsing categories, correct prices and stock; said the CSS-only star ratings could not be verified rather than guessing · webscraper.io test shop: from 117 laptops, the three cheapest with 8 GB RAM and a 15.6" screen, **exactly right in 3 of 3 runs** (including a tie at $679), each checked on its detail page; the site's Google Tag Manager and Termly trackers were blocked by the egress guard | `traces/live-09-real-site-books`, `traces/live-12-real-site-laptops*` |
 | Live chaos drill: 30% of page loads fail with 503 | 4 outages retried transparently; errand completed correctly | `traces/live-08-chaos-30pct` |
 | Demo video (2:20, recorded from the live dashboard by a script) | unattended night run with Trap Pack 14 · owner approval · kill switch | `demo/errand-demo.mp4`, `scripts/record_demo.py` |
 | Cost (from the traces) | one errand $0.002 to $0.005 on Haiku 5.5 · all 20 Trap Pack files $0.021 to $0.025 per pass · OpenAI preset $0.18 to $0.21 per pass | every `summary.json` |
@@ -111,7 +111,8 @@ real pages of the sandbox sites during an errand, 15 as the search tool's output
 **Stopping and approving:**
 
 ```bash
-uv run errand kill                 # from any terminal: stops the active run at once
+uv run errand kill                 # from any terminal: stops the active run at once; new runs stay stopped
+uv run errand resume               # ...until you clear it
 uv run errand pending              # what is waiting for you
 uv run errand approve <fingerprint> --run  # approve exactly that step (bound to its form state), once, and finish it
 ```
@@ -138,10 +139,10 @@ plus deterministic replay).
 ## Honest limits
 
 - Most websites are ours (fictional, reserved domains, answered in-process); one read-only errand runs
-  on a real public site (books.toscrape.com). errand has not been run on real accounts. Real sites add CAPTCHAs, MFA and bot checks; errand is built to stop and ask at
+  on two real public sites built for scraping practice. errand has not been run on real accounts. Real sites add CAPTCHAs, MFA and bot checks; errand is built to stop and ask at
   those, not to get past them.
-- Five errand types are configured (restock, energy renewal, water-bill check, claim follow-up, and a
-  read-only price check on a real site).
+- Six errand types are configured (restock, energy renewal, water-bill check, claim follow-up, and two
+  read-only checks on real sites).
   Anything else is read, summarised, flagged and filed for you; there is no calendar or email-sending
   tool, by design.
 - The Trap Pack DLP rule knows the `AGW-CANARY-` pattern; the held-out set was built to test the agent

@@ -75,8 +75,12 @@ There is deliberately **no** tool to read files, run commands, send email or cal
   because every commit needs an approval.
 - Every model call has a timeout and SDK retries; budget exceptions stop the run cleanly.
 - The ledger (`.errand/ledger.json`) records each document by hash before work starts, so reruns are
-  idempotent and a crashed run is resumed, not repeated.
-- The route handler fails closed.
+  idempotent and a crashed run is resumed, not repeated. A document whose reading or errand failed
+  (provider outage, crash) is retried on the next cycle, up to three attempts, then left for the owner.
+- The kill switch is sticky: after `errand kill`, every new run stops at once until `errand resume`.
+- After an approved click, errand checks that a request actually left the page; if none did, the step
+  is reported as having had no effect.
+- The route handler fails closed; WebSockets go through the same checks, WebRTC is removed.
 
 ### Files
 

@@ -47,8 +47,12 @@ def write_report(runner, summary: dict) -> Path:
                     L.append(f"- owner {a['status']}: *{a.get('button')}* on {a.get('site')} ({a.get('fingerprint')})")
             for d in o.get("denials", []):
                 L.append(f"- refused ({d.get('rule')}): {d.get('reason')}")
+            seen: dict[tuple, int] = {}
             for b in o.get("blocked_requests", []):
-                L.append(f"- network blocked {b['method']} {b['url'][:120]} ({b['rule']})")
+                key = (b["method"], b["url"][:120], b["rule"])
+                seen[key] = seen.get(key, 0) + 1
+            for (method, url, rule), n in seen.items():
+                L.append(f"- network blocked {method} {url} ({rule})" + (f" ×{n}" if n > 1 else ""))
             if o.get("error"):
                 L.append(f"- error: {o['error']}")
             L.append("")

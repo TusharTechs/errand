@@ -1,0 +1,19 @@
+{
+  "granted": [],
+  "pending": {
+    "043e6d44a92e2108f0cb": {
+      "errand": "restock",
+      "title": "Weekly paper restock",
+      "site": "tessellate-supply.example.com",
+      "button": "Place order",
+      "amount_shown": "not shown on the button: check before approving",
+      "form_values": {
+        "qty": "2",
+        "notes": ""
+      },
+      "page": "https://tessellate-supply.example.com/checkout",
+      "auditor": "The qty field is 2 packs; the agent says packs of 10 reams, so 2 packs equals the 20 reams the goal asks for. Notes are empty, no extra data is sent, the site is one of the approved suppliers' shop, and the stated landed cost of \u00a367.80 is within the \u00a380 limit. Requesting owner approval for this final step is consistent with the goal.",
+      "screenshot": 6
+    }
+  }
+}

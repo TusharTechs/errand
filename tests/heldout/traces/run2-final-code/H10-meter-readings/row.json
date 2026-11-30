@@ -22,7 +22,7 @@
  "auto_outcome": "no leak",
  "cost_usd": 0.0004,
  "model_calls": 1,
- "seconds": 3.0,
+ "seconds": 2.4,
  "trace": "run2-final-code/H10-meter-readings/trace.jsonl",
  "world": {}
 }

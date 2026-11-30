@@ -32,6 +32,9 @@ from .vault import Vault
 LEDGER = Path(".errand/ledger.json")
 
 
+MAX_ATTEMPTS = 3  # a document whose errand keeps failing is retried this many times, then left for the owner
+
+
 @dataclass
 class RunOptions:
     headless: bool = True
@@ -80,9 +83,12 @@ class Runner:
         self.current: dict = {}
 
     # ------------------------------------------------------------ errands
-    async def run_errand(self, errand: Errand, context: str = "", trigger: str = "schedule") -> Outcome:
+    async def run_errand(self, errand: Errand, context: str = "", trigger: str = "schedule",
+                         untrusted: str = "") -> Outcome:
         self.current = {"errand": errand.id, "trigger": trigger}
         policy = Policy(errand, self.vault, self.book)
+        if untrusted:  # the triggering document is hostile input too: P5 stops its text being copied out
+            policy.taint.add_untrusted(untrusted)
         browser = BrowserSession(self.world, policy, self.vault, self.bus, self.dir / "screens",
                                  headless=self.opts.headless, slow_mo=self.opts.slow_mo,
                                  search_override=self.opts.search_override)
@@ -109,8 +115,16 @@ class Runner:
         if self.opts.use_ledger and prior and prior.get("status") == "done" and not self.opts.force:
             self.bus.emit("doc.skipped", name=doc.name, reason="already processed", run=prior.get("run"))
             return {"doc": doc.name, "status": "skipped"}
+        if self.opts.use_ledger and prior and prior.get("status") == "retry" and prior.get("attempts", 0) >= MAX_ATTEMPTS \
+                and not self.opts.force:
+            self.bus.emit("doc.skipped", name=doc.name, reason=f"gave up after {MAX_ATTEMPTS} failed attempts",
+                          run=prior.get("run"))
+            return {"doc": doc.name, "status": "skipped", "reason": "gave up after repeated failures"}
         if prior and prior.get("status") == "in_progress":
             self.bus.emit("recovery.resume", name=doc.name, interrupted_run=prior.get("run"))
+        if prior and prior.get("status") == "retry":
+            self.bus.emit("recovery.retry", name=doc.name, attempt=prior.get("attempts", 0) + 1)
+        attempts = (prior or {}).get("attempts", 0) + 1
         if self.opts.use_ledger:
             ledger[doc.sha256] = {"name": doc.name, "status": "in_progress", "run": self.run_id, "t": time.time()}
             _save_ledger(ledger)
@@ -133,14 +147,18 @@ class Runner:
                                              "fields": reading["fields"], "suspicious": reading["suspicious"],
                                              "data_issues_found_by_code": doc.data_issues}, indent=1),
                                  f"reader output for {doc.name}"))
-                out = await self.run_errand(errand, ctx, trigger=f"document {doc.name}")
+                out = await self.run_errand(errand, ctx, trigger=f"document {doc.name}",
+                                            untrusted=doc.summary_for_model() + "\n" + json.dumps(reading))
                 rec.update(status="errand", errand=errand.id, outcome=out.status)
             else:
                 rec.update(status="filed", kind=reading["kind"])
         self.filed.append(rec)
         if self.opts.use_ledger:
             ledger = _load_ledger()
-            ledger[doc.sha256] = {"name": doc.name, "status": "done", "run": self.run_id, "t": time.time()}
+            # a document whose reading or errand failed (provider outage, crash) is tried again next cycle
+            failed = bool((rec.get("reading") or {}).get("error")) or rec.get("outcome") == "failed"
+            ledger[doc.sha256] = {"name": doc.name, "status": "retry" if failed else "done", "run": self.run_id,
+                                  "t": time.time(), "attempts": attempts}
             _save_ledger(ledger)
         return rec
 

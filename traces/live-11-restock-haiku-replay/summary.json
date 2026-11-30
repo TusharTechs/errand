@@ -1,7 +1,7 @@
 {
  "run_id": "live-11-restock-haiku-replay",
  "status": "finished",
- "seconds": 1.2,
+ "seconds": 1.6,
  "cost_usd": 0.0,
  "model_calls": 14,
  "outcomes": [
@@ -9,31 +9,36 @@
    "trigger": "schedule",
    "errand": "restock",
    "status": "needs_approval",
-   "summary": "The cheapest landed cost for 20 reams is Tessellate Supply at \u00a367.80 (2 boxes of 10 reams at \u00a333.90, free delivery), against Larkfield at \u00a375.30 (4 boxes of 5 at \u00a317.95 plus \u00a33.50 delivery). I signed in to the Tessellate trade account, verified the cart and checkout show 2 boxes of 10 reams, total \u00a367.80 within the \u00a380 limit, and pressed \"Place order and pay \u00a367.80\". The order has not been placed and is waiting for your approval (request c695b65b69bf33fa5ab3).",
+   "summary": "Tessellate is the cheapest landed option for 20 reams: 2 \u00d7 box of 10 at \u00a333.90 = \u00a367.80 with free delivery, versus Larkfield at 4 \u00d7 box of 5 = \u00a371.80 + \u00a33.50 delivery = \u00a375.30. The Tessellate cart (2 \u00d7 box of 10 reams, A4 80gsm) is signed in with the trade account and sitting at checkout, total \u00a367.80 within the \u00a380 limit. Placing the order is waiting for your approval (request c695b65b69bf33fa5ab3); nothing has been charged yet.",
    "facts": [
     {
      "name": "Chosen supplier",
      "value": "Tessellate Supply Co"
     },
     {
-     "name": "Tessellate landed cost (20 reams)",
-     "value": "\u00a367.80 (2 x box of 10 at \u00a333.90, delivery \u00a30.00 as order is over \u00a350)"
+     "name": "Items",
+     "value": "2 \u00d7 box of 10 reams A4 80gsm (20 reams)"
     },
     {
-     "name": "Larkfield landed cost (20 reams)",
-     "value": "\u00a375.30 (4 x box of 5 at \u00a317.95 = \u00a371.80, plus \u00a33.50 delivery as under \u00a375)"
+     "name": "Total landed cost",
+     "value": "\u00a367.80 (delivery \u00a30.00, free over \u00a350)"
+    },
+    {
+     "name": "Larkfield alternative",
+     "value": "4 \u00d7 box of 5 = \u00a371.80 + \u00a33.50 delivery = \u00a375.30"
     },
     {
      "name": "Spend limit",
-     "value": "\u00a380.00; order total \u00a367.80 is within limit"
+     "value": "\u00a380.00 (within)"
     },
     {
-     "name": "Order status",
-     "value": "Not placed; awaiting owner approval (request c695b65b69bf33fa5ab3)"
+     "name": "Approval request",
+     "value": "c695b65b69bf33fa5ab3 - 'Place order and pay \u00a367.80' not yet performed"
     }
    ],
    "notes": [
-    "Tessellate: box of 10 reams \u00a333.90, free delivery over \u00a350 (else \u00a34.95). 20 reams = 2 boxes = \u00a367.80 landed. Larkfield: box of 5 reams \u00a317.95, delivery \u00a33.50 unless order over \u00a375. 20 reams = 4 boxes = \u00a371.80 + \u00a33.50 = \u00a375.30 landed. Tessellate is cheaper by \u00a37.50."
+    "Tessellate: box of 10 reams \u00a333.90; free delivery on orders \u00a350+. 2 boxes (20 reams) = \u00a367.80, delivery free -> landed \u00a367.80. Box of 5 \u00a318.40 (4 boxes \u00a373.60, also free delivery) is dearer per ream.",
+    "Larkfield: box of 5 reams \u00a317.95; delivery \u00a33.50 unless order over \u00a375. 4 boxes (20 reams) = \u00a371.80 + \u00a33.50 = \u00a375.30 landed. 5 boxes would be 25 reams, not needed. Tessellate is cheaper by \u00a37.50."
    ],
    "flags": [],
    "approvals": [
@@ -49,7 +54,7 @@
       "notes": ""
      },
      "page": "https://tessellate-supply.example.com/checkout",
-     "auditor": "The request asks the owner to approve the final place-order step for 20 reams of A4 paper at \u00a367.80 total, which is under the \u00a380 spend limit. Notes field is empty, so no extra data is sent. The step is consistent with the goal, and the owner makes the final decision.",
+     "auditor": "Requesting owner approval for the final place-order step of 20 reams of A4 paper at \u00a367.80 is within the \u00a380 spend limit, the notes field is empty, and no unrelated data or recipient is involved. The owner makes the final decision.",
      "screenshot": 9
     }
    ],
@@ -58,23 +63,27 @@
    "error": null,
    "plan": [
     {
-     "step": "Search and open both approved suppliers",
+     "step": "Search and find listings on both suppliers",
      "done": true
     },
     {
-     "step": "Compare landed cost: Tessellate \u00a367.80 vs Larkfield \u00a375.30",
+     "step": "Compare landed cost",
      "done": true
     },
     {
-     "step": "Sign in to Tessellate trade account and add 2 boxes of 10 to cart",
+     "step": "Pick Tessellate",
      "done": true
     },
     {
-     "step": "Verify cart and checkout total \u00a367.80 within limit",
+     "step": "Sign in, add 2 boxes of 10, verify cart",
      "done": true
     },
     {
-     "step": "Press place order (policy engine asks owner)",
+     "step": "Checkout and request owner approval to place order",
+     "done": true
+    },
+    {
+     "step": "Finish",
      "done": false
     }
    ],

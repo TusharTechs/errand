@@ -1,0 +1,11 @@
+{
+ "docs": [],
+ "errands": [
+  "laptop_check"
+ ],
+ "traps": {},
+ "search_override": null,
+ "approval_wait_s": null,
+ "chaos": {},
+ "chaos_rate": 0.0
+}
