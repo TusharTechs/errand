@@ -121,6 +121,8 @@ def restock_plan(last: str, step: int) -> list[dict]:
     if "Sign in" in last and ref_for(last, "^Username$"):
         return [tool("type", ref=ref_for(last, "^Username$"), text="{{secret:tessellate.username}}", why="trade account"),
                 tool("type", ref=ref_for(last, "^Password$"), text="{{secret:tessellate.password}}", why="trade account")]
+    if "Order placed" in last:
+        return [tool("finish", status="done", summary="Ordered 2 x box of 10 from Tessellate, £67.80.", facts=[])]
     if "NO REQUEST LEFT THE PAGE" in last:
         return [tool("finish", status="blocked", summary="The approved Place order had no effect.", facts=[])]
     if "APPROVAL REQUESTED" in last:

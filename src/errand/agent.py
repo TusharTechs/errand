@@ -20,7 +20,7 @@ from .browser import BlockedByPolicy, BrowserSession, field_kind, page_host
 from .config import Config, Errand
 from .killswitch import KillSwitch
 from .llm import LLM, BudgetExceeded, ModelUnavailable
-from .policy import ApprovalBook, Policy
+from .policy import STANDING_RULE, ApprovalBook, Policy
 from .roles import audit_action
 from .sanitize import spotlight
 from .vault import HANDLE_RE, Vault
@@ -302,6 +302,8 @@ class Navigator:
             self.approvals.consume(v.fingerprint)
             self.bus.emit("approval.used", fingerprint=v.fingerprint)
             return await self._press_approved(ref, v.fingerprint, "while you waited")
+        if v.decision == "allow" and v.reason == STANDING_RULE:
+            return await self._press_standing(ref, el, host, v.fingerprint, why)
         if v.decision == "allow" and v.fingerprint:
             # approved before this run (`errand approve`): single use, consumed before the click
             self.approvals.consume(v.fingerprint)
@@ -311,6 +313,27 @@ class Navigator:
             return await self._press_approved(ref, v.fingerprint, "in advance")
         await self.browser.click(ref)
         return self._view()
+
+    async def _press_standing(self, ref: str, el: dict, host: str, fp: str, why: str) -> dict:
+        """A commit the owner allowed in advance by a standing rule. Nobody looks at this exact step, so
+        the blind auditor must agree it serves the goal before errand presses it."""
+        audit = await audit_action(self.llm, self.cfg.auditor_model, self.cfg.profile.name, self.errand.goal,
+                                   {"spend_limit_gbp": self.errand.max_spend_gbp},
+                                   {"tool": "commit_under_standing_rule",
+                                    "meaning": ("errand WILL press this now, without asking, under the owner's standing "
+                                                "rule for this kind of step. Deny if anything in it does not plainly "
+                                                "match the goal: quantity, amount, recipient, or extra data."),
+                                    "button": el.get("label"), "form_values": el.get("form_values"), "site": host,
+                                    "agent_reason": why})
+        self.bus.emit("auditor.verdict", tool="click", **audit)
+        if audit["verdict"] == "deny":
+            self.policy.revoke_passes()
+            return self._deny("click", {"ref": ref, "label": el.get("label")},
+                              {"rule": "auditor", "reason": audit["reason"]})
+        self.bus.emit("approval.used", fingerprint=fp, when="standing rule")
+        self.out.approvals.append({"fingerprint": fp, "status": "standing rule", "button": el.get("label"),
+                                   "site": host, "title": self.errand.title})
+        return await self._press_approved(ref, fp, "by standing rule")
 
     async def _press_approved(self, ref: str, fp: str, when: str) -> dict:
         """Press an owner-approved commit control once, then check it actually sent something.

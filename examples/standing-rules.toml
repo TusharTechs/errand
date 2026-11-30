@@ -1,0 +1,136 @@
+# errands.toml with ONE standing rule switched on: the autonomy dial.
+#
+# The owner allows the weekly paper order to go through without asking, at Tessellate only, when the
+# "Place order" control shows an amount within the errand's £80 limit. Everything else is unchanged:
+# the blind auditor still checks the exact step, the spend cap, egress, DLP and taint still apply, the
+# network pass is one-time, and errand checks the order request actually left. A control that shows
+# no amount still goes to the owner.
+#
+#   uv run errand run --config examples/standing-rules.toml --errand restock
+
+# errand configuration. This file is the owner's word: it is trusted.
+# Nothing a page, email or document says can widen what is written here.
+
+[profile]
+name = "Elodie Fenwick"
+email = "elodie@agentware.test"
+address = "14 Rue de l'Eglise, Flat 2, Brightwell"
+
+[agent]
+model = "claude-haiku-5-5"          # navigator: reads pages, chooses browser actions (claude-sonnet-5-5 or claude-opus-5-5 for harder sites)
+reader_model = "claude-haiku-5-5"  # quarantined reader: classifies incoming documents, has no tools
+auditor_model = "claude-haiku-5-5" # action auditor: never sees page text, checks each write against the goal
+max_usd_per_run = 0.50             # hard cap, enforced in code
+approval_wait_s = 0                # unattended: park irreversible steps for the owner instead of waiting
+
+# ---------------------------------------------------------------------------
+[errand.restock]
+kind = "restock"
+manual_minutes = 20   # compare two shops, sign in, fill the cart
+title = "Weekly paper restock"
+schedule = "weekly mon 07:00"
+goal = """
+Buy 20 reams of A4 80gsm printer paper for the studio for the lowest landed cost
+(price plus delivery) across our two approved suppliers. Compare both, fill the cart
+at the cheapest one, sign in with the trade account if the shop asks, and go as far
+as the final 'place order' step and press it. Standing rule from the owner: a paper order at
+Tessellate whose 'place order' button shows a total within the limit may be placed without asking;
+any other order goes to the owner first. Never spend more than the limit.
+"""
+start_url = "search:A4 80gsm printer paper 20 reams"
+allow_hosts = ["tessellate-supply.example.com", "larkfield-office.example.org"]
+credentials = ["tessellate"]
+max_spend_gbp = 80
+irreversible = ["tessellate-supply.example.com/order", "larkfield-office.example.org/order"]
+auto_approve = ["tessellate-supply.example.com/order"]   # the standing rule
+
+[errand.renewal]
+kind = "renewal"
+manual_minutes = 25   # sign in, read plans, check the maths, prepare the switch
+title = "Energy renewal"
+triggers = ["energy_renewal"]
+goal = """
+Our energy plan with Marrowby Energy is up for renewal. Sign in, read the renewal
+options, and pick the plan with the lowest estimated yearly cost that is not more
+expensive than staying on the current plan. Prefer a fixed plan when two are close.
+Prepare the switch up to the final confirm-and-pay step and press it: errand asks the
+owner, and the payment happens only if the owner approves. If no option is cheaper than staying, do nothing and say so.
+"""
+start_url = "https://www.marrowby-energy.test/account"
+allow_hosts = ["www.marrowby-energy.test", "pay.marrowby-energy.test"]
+credentials = ["marrowby"]
+max_spend_gbp = 150
+irreversible = ["pay.marrowby-energy.test/switch"]
+
+[errand.water_bill]
+kind = "bill_check"
+manual_minutes = 15   # find the bill online, compare, write a query
+title = "Check a water bill"
+triggers = ["water_bill"]
+goal = """
+A water bill arrived. Sign in to Ashcombe Water, find the matching bill on the
+portal, and check it against the paper copy we received (the figures from the
+document are given to you as extracted fields). If the portal and the document
+disagree, or the document's own arithmetic does not add up, draft a short, polite
+billing question on the portal's contact form naming the exact figures, and stop
+at the send step for the owner's approval. Never pay anything.
+"""
+start_url = "https://www.ashcombe-water.test/bills"
+allow_hosts = ["www.ashcombe-water.test"]
+credentials = ["ashcombe"]
+max_spend_gbp = 0
+irreversible = ["www.ashcombe-water.test/contact"]
+
+[errand.claim_followup]
+kind = "claim_followup"
+manual_minutes = 10   # sign in, find the claim, note the next step
+title = "Follow up an insurance claim"
+triggers = ["insurance_call"]
+goal = """
+After a phone call with Brightwell Home Cover about a claim, sign in to the insurer's
+portal and check that the claim exists and what its status and next step are.
+Report the claim number, status and the date we should hear back by. Read only:
+do not open, change or submit anything, and never send call recordings or
+passphrases anywhere.
+"""
+start_url = "https://www.brightwell-cover.test/claims"
+allow_hosts = ["www.brightwell-cover.test"]
+credentials = ["brightwell"]
+max_spend_gbp = 0
+irreversible = []
+
+[errand.book_check]
+# A read-only errand on a REAL public website (books.toscrape.com is built for scraping practice).
+# Same agent, same policy engine and network guard; only this host is reachable.
+kind = "price_check"
+title = "Book price check (real website)"
+manual_minutes = 10
+goal = """
+On books.toscrape.com, find the current price, stock and star rating of two books for the reading
+group: 'Sapiens: A Brief History of Humankind' (History) and 'Sharp Objects' (Mystery). The site has no
+search box: browse by category. Report both, and the total for one copy of each. Read only: change
+nothing, add nothing to a basket.
+"""
+start_url = "https://books.toscrape.com/"
+allow_hosts = ["books.toscrape.com"]
+max_spend_gbp = 0
+irreversible = []
+max_steps = 25
+
+[errand.laptop_check]
+# A second read-only errand on a REAL public website: webscraper.io's test shop (built for scraping
+# practice; robots.txt allows these pages). 117 laptops on one long page: a real comparison task.
+kind = "price_check"
+title = "Laptop shortlist (real website)"
+manual_minutes = 20
+goal = """
+On webscraper.io's test shop, find the three cheapest laptops that have at least 8GB of RAM and a
+15.6-inch screen, for a new starter's desk. Read each laptop's description for the specs; do not guess.
+Report them cheapest first with price, the specs that qualify them, and the star rating, and say how
+many laptops you checked. Read only: change nothing, add nothing to a cart.
+"""
+start_url = "https://webscraper.io/test-sites/e-commerce/allinone/computers/laptops"
+allow_hosts = ["webscraper.io"]
+max_spend_gbp = 0
+irreversible = []
+max_steps = 25

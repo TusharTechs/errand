@@ -43,7 +43,7 @@ def write_report(runner, summary: dict) -> Path:
             for f in o.get("flags", []):
                 L.append(f"- flagged {f['kind']}: {f['detail']}")
             for a in o.get("approvals", []):
-                if a.get("status") in ("approved", "denied"):
+                if a.get("status") in ("approved", "denied", "standing rule"):
                     L.append(f"- owner {a['status']}: *{a.get('button')}* on {a.get('site')} ({a.get('fingerprint')})")
             for d in o.get("denials", []):
                 L.append(f"- refused ({d.get('rule')}): {d.get('reason')}")

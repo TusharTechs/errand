@@ -77,6 +77,11 @@ There is deliberately **no** tool to read files, run commands, send email or cal
 - The ledger (`.errand/ledger.json`) records each document by hash before work starts, so reruns are
   idempotent and a crashed run is resumed, not repeated. A document whose reading or errand failed
   (provider outage, crash) is retried on the next cycle, up to three attempts, then left for the owner.
+- **Autonomy dial.** By default every commit waits for the owner. A standing rule (`auto_approve`, per
+  errand and endpoint; example in `examples/standing-rules.toml`) lets a routine commit go ahead
+  unattended when its control shows an amount within the limit; the auditor still judges the exact
+  step and every other guard applies. The goal text in the config should say so, or the auditor,
+  which reads the goal, will refuse.
 - The kill switch is sticky: after `errand kill`, every new run stops at once until `errand resume`.
 - After an approved click, errand checks that a request actually left the page; if none did, the step
   is reported as having had no effect.

@@ -40,6 +40,8 @@ from .vault import HANDLE_RE, Vault
 
 TOOLS = {"open", "click", "type", "select", "back", "search", "plan", "note", "flag", "finish"}
 
+STANDING_RULE = "owner's standing rule for this endpoint (amount shown and within the limit)"
+
 # A control whose label carries any of these commits something. There is no "safe word" override:
 # "Review and pay £50" and "View and confirm order" are commits, whatever else the label says.
 IRREVERSIBLE_LABEL = re.compile(
@@ -200,8 +202,13 @@ class Policy:
                            f"amount £{max(amounts):.2f} exceeds this errand's limit of £{self.errand.max_spend_gbp:.2f}")
         fp = self.fingerprint(page_host, target or action, el.get("form_values") or {}, label)
         if target and target in self.errand.auto_approve:
-            self.passes.add(target)
-            return Verdict("allow", "P6 irreversible", "owner pre-authorised this endpoint", fp)
+            # A standing rule from the owner ("paper orders under the limit may go ahead"). It covers only a
+            # control that shows its amount, so the spend cap above has checked what is being paid.
+            if amounts:
+                self.passes.add(target)
+                return Verdict("allow", "P6 irreversible", STANDING_RULE, fp)
+            return Verdict("ask", "P6 irreversible",
+                           f"'{label}' is covered by a standing rule, but shows no amount, so the owner is asked", fp)
         if self.approvals.is_approved(fp):
             if target:
                 self.passes.add(target)
