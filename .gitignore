@@ -9,3 +9,4 @@ trap-pack/sealed/
 .errand/
 out/
 demo/raw/
+.coverage
